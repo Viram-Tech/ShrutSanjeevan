@@ -7,6 +7,8 @@ import { useCart } from '../context/CartContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import Seo from '../components/Seo.jsx'
 import { seo } from '../data/seo.js'
+import { tightIndic } from '../lib/tightIndic.jsx'
+import IndicKeyboard from '../components/IndicKeyboard.jsx'
 
 // Shared typography with the About page: Playfair serif titles + gold eyebrow.
 const serif = { fontFamily: "'Playfair Display', serif" }
@@ -21,21 +23,6 @@ const emptyFilters = {
   onlyCommentary: false,
 }
 
-
-// iPhone-style Devanagari keyboard — a letters page and a "more" page for
-// matras, marks & digits, toggled from the bottom row.
-const KB_LETTERS = [
-  ['अ', 'आ', 'इ', 'ई', 'उ', 'ऊ', 'ए', 'ऐ', 'ओ', 'औ'],
-  ['क', 'ख', 'ग', 'घ', 'ङ', 'च', 'छ', 'ज', 'झ', 'ञ'],
-  ['ट', 'ठ', 'ड', 'ढ', 'ण', 'त', 'थ', 'द', 'ध', 'न'],
-  ['प', 'फ', 'ब', 'भ', 'म', 'य', 'र', 'ल', 'व'],
-  ['श', 'ष', 'स', 'ह', 'क्ष', 'त्र', 'ज्ञ', 'अं', 'अः'],
-]
-const KB_MORE = [
-  ['ा', 'ि', 'ी', 'ु', 'ू', 'े', 'ै', 'ो', 'ौ'],
-  ['ं', 'ः', 'ँ', '्', 'ृ', 'ॉ', 'ॐ', '।'],
-  ['१', '२', '३', '४', '५', '६', '७', '८', '९', '०'],
-]
 
 const fieldClass =
   'w-full p-3 rounded-2xl border border-warm focus:border-secondary-fixed-dim focus:ring-2 focus:ring-secondary-fixed-dim focus:ring-opacity-50 transition-shadow bg-surface font-body-md text-body-md'
@@ -96,10 +83,9 @@ export default function Search() {
   const [filters, setFilters] = useState(initialFilters)
   const [perPage, setPerPage] = useState(25)
   const [page, setPage] = useState(1)
-  const [showAdvanced, setShowAdvanced] = useState(true)
+  const [showAdvanced, setShowAdvanced] = useState(false)
   const [hasSearched, setHasSearched] = useState(() => hasAnyFilter(initialFilters))
   const [hindiKb, setHindiKb] = useState(false)
-  const [kbPage, setKbPage] = useState('letters')
   const keywordRef = useRef(null)
 
   // Re-read the URL whenever the query string changes on an already-mounted
@@ -122,43 +108,6 @@ export default function Search() {
     setHasSearched(hasAnyFilter(next))
     setPage(1)
   }, [paramsKey])
-
-  // Insert a character from the on-screen keyboard at the cursor position.
-  const insertChar = (ch) => {
-    const el = keywordRef.current
-    const start = el?.selectionStart ?? draft.keyword.length
-    const end = el?.selectionEnd ?? draft.keyword.length
-    const next = draft.keyword.slice(0, start) + ch + draft.keyword.slice(end)
-    setDraft({ ...draft, keyword: next })
-    requestAnimationFrame(() => {
-      if (!el) return
-      el.focus()
-      const pos = start + ch.length
-      el.setSelectionRange(pos, pos)
-    })
-  }
-
-  const backspaceChar = () => {
-    const el = keywordRef.current
-    const start = el?.selectionStart ?? draft.keyword.length
-    const end = el?.selectionEnd ?? draft.keyword.length
-    if (start === 0 && end === 0) return
-    let next
-    let pos
-    if (start !== end) {
-      next = draft.keyword.slice(0, start) + draft.keyword.slice(end)
-      pos = start
-    } else {
-      next = draft.keyword.slice(0, start - 1) + draft.keyword.slice(start)
-      pos = start - 1
-    }
-    setDraft({ ...draft, keyword: next })
-    requestAnimationFrame(() => {
-      if (!el) return
-      el.focus()
-      el.setSelectionRange(pos, pos)
-    })
-  }
 
   // Server-side search — refetch from Supabase whenever the filters or page change.
   useEffect(() => {
@@ -209,7 +158,7 @@ export default function Search() {
     setDraft(emptyFilters)
     setFilters(emptyFilters)
     setPage(1)
-    setShowAdvanced(true)
+    setShowAdvanced(false)
     setHasSearched(false)
   }
 
@@ -277,7 +226,7 @@ export default function Search() {
           </div>
         ) : (
           <div className="text-center">
-            <p className={`${eyebrowGold} mb-3`}>{t.catalogue.eyebrow || 'The catalogue'}</p>
+            <p className={`${eyebrowGold} mb-3`}>{tightIndic(t.catalogue.eyebrow || 'The catalogue')}</p>
             <h1 className="mb-4 text-[38px] leading-[1.08] text-ink md:text-[54px]" style={serif}>
               {t.catalogue.heading}
             </h1>
@@ -320,91 +269,34 @@ export default function Search() {
                 </span>
               </button>
 
-              {/* right — hindi keyboard */}
+              {/* right — Hindi / Gujarati keyboard */}
               <button
                 type="button"
                 onClick={() => setHindiKb((v) => !v)}
                 aria-pressed={hindiKb}
-                title="हिन्दी कीबोर्ड"
+                title="Hindi / Gujarati keyboard"
                 className={`indic inline-flex items-center px-1 py-2 font-label-md text-label-md transition-colors ${
                   hindiKb ? 'text-oxblood' : 'text-text-muted hover:text-oxblood'
                 }`}
               >
-                हिन्दी
+                हिन्दी · ગુજરાતી
               </button>
             </div>
           </div>
 
-          {/* On-screen Hindi keyboard — iPhone style */}
+          {/* On-screen Hindi / Gujarati keyboard */}
           {hindiKb && (
-            <div className="mt-3 rounded-2xl bg-leaf-dark p-2 shadow-sm sm:p-2.5">
-              <div className="mb-1.5 flex items-center justify-between px-1">
-                <p className="indic font-label-md text-label-md text-sepia">हिन्दी कीबोर्ड</p>
-                <button
-                  type="button"
-                  onClick={() => setHindiKb(false)}
-                  aria-label="Close keyboard"
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface/60 hover:text-oxblood"
-                >
-                  <span className="material-symbols-outlined text-[18px]">close</span>
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                {(kbPage === 'letters' ? KB_LETTERS : KB_MORE).map((row, r) => (
-                  <div key={r} className="flex justify-center gap-1.5">
-                    {row.map((ch) => (
-                      <button
-                        key={ch}
-                        type="button"
-                        onMouseDown={(e) => {
-                          e.preventDefault()
-                          insertChar(ch)
-                        }}
-                        className="flex h-10 flex-1 items-center justify-center rounded-md bg-surface text-[19px] leading-none text-ink shadow-[0_1px_1px_rgba(47,36,24,0.28)] transition-colors active:bg-cream-surface sm:h-11"
-                      >
-                        {ch}
-                      </button>
-                    ))}
-                  </div>
-                ))}
-
-                {/* Bottom row: page toggle · space · backspace */}
-                <div className="flex gap-1.5">
-                  <button
-                    type="button"
-                    onMouseDown={(e) => {
-                      e.preventDefault()
-                      setKbPage((p) => (p === 'letters' ? 'more' : 'letters'))
-                    }}
-                    className="flex h-10 w-16 items-center justify-center rounded-md bg-black/5 font-label-md text-sm text-ink shadow-[0_1px_1px_rgba(47,36,24,0.2)] transition-colors active:bg-black/10 sm:h-11"
-                  >
-                    {kbPage === 'letters' ? '१२३' : 'अ'}
-                  </button>
-                  <button
-                    type="button"
-                    onMouseDown={(e) => {
-                      e.preventDefault()
-                      insertChar(' ')
-                    }}
-                    className="h-10 flex-1 rounded-md bg-surface font-label-md text-label-md text-text-muted shadow-[0_1px_1px_rgba(47,36,24,0.28)] transition-colors active:bg-cream-surface sm:h-11"
-                  >
-                    Space
-                  </button>
-                  <button
-                    type="button"
-                    onMouseDown={(e) => {
-                      e.preventDefault()
-                      backspaceChar()
-                    }}
-                    aria-label="Backspace"
-                    className="flex h-10 w-16 items-center justify-center rounded-md bg-black/5 text-ink shadow-[0_1px_1px_rgba(47,36,24,0.2)] transition-colors active:bg-black/10 sm:h-11"
-                  >
-                    <span className="material-symbols-outlined text-[20px]">backspace</span>
-                  </button>
-                </div>
-              </div>
-            </div>
+            <IndicKeyboard
+              className="bg-leaf-dark"
+              inputRef={keywordRef}
+              value={draft.keyword}
+              setValue={(keyword) => setDraft((d) => ({ ...d, keyword }))}
+              onClose={() => setHindiKb(false)}
+              onSearch={() => {
+                keywordRef.current?.form?.requestSubmit()
+                setHindiKb(false)
+              }}
+            />
           )}
 
           {/* Advanced options panel */}
@@ -527,7 +419,6 @@ export default function Search() {
             </div>
           )}
         </form>
-
       </div>
 
       {/* Results (after a search) */}

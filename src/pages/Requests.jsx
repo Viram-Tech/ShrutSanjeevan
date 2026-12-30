@@ -6,6 +6,7 @@ import Dialog from '../components/Dialog.jsx'
 import { REQUEST_WHATSAPP, REQUEST_EMAIL } from '../config.js'
 import Seo from '../components/Seo.jsx'
 import { seo } from '../data/seo.js'
+import { tightIndic } from '../lib/tightIndic.jsx'
 
 // Builds the plain-text message the library receives.
 function buildMessage(items, name, phone, email, note) {
@@ -57,7 +58,7 @@ export default function Requests() {
       <Seo {...seo.requests} />
       {/* Header */}
       <div className="mb-stack-md">
-        <p className="eyebrow mb-2">{r.eyebrow}</p>
+        <p className="eyebrow mb-2">{tightIndic(r.eyebrow)}</p>
         <h1 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-sepia">
           {r.title}{count > 0 ? ` · ${count}` : ''}
         </h1>

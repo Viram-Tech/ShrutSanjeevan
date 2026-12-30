@@ -106,7 +106,7 @@ function archiveLink({ keyword, language, topic, author, tikakaar, only_commenta
 
 /**
  * Search the digitized Library (Sanity). Unlike the archive these are books a
- * visitor can read or download immediately, which is why it is a separate tool
+ * visitor can read online immediately, which is why it is a separate tool
  * rather than one search over both.
  */
 export async function searchLibrary({ keyword = '' } = {}) {
@@ -137,7 +137,7 @@ export async function searchLibrary({ keyword = '' } = {}) {
   const groq = `{
     "total": count(*[${filter}]),
     "rows": *[${filter}][0...${MAX_ROWS}]{ title, author, language, topic, year,
-      "canDownload": defined(fullBookPdf.asset->url) || defined(previewPdf.asset->url) }
+      "canRead": defined(pageImages.setId) || count(chapters[defined(pageImages.setId)]) > 0 || defined(previewPdf.asset->url) || defined(fullBookPdf.asset->url) }
   }`
 
   const url =

@@ -42,7 +42,7 @@ export default function LanguageModal() {
                 key={l.code}
                 type="button"
                 onClick={() => setLang(l.code)}
-                className={`flex items-center justify-between rounded-lg border px-6 py-3 font-headline-md text-lg transition-colors ${
+                className={`flex items-center justify-between rounded-lg border px-6 py-3 font-body-md text-lg transition-colors ${
                   active
                     ? 'border-oxblood bg-cream-surface text-oxblood'
                     : 'border-warm text-ink hover:border-oxblood hover:bg-cream-surface'

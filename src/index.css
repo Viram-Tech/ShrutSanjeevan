@@ -45,7 +45,7 @@
   --shadow-sm: 0 1px 2px rgba(47, 36, 24, 0.06);
   --shadow: 0 10px 30px rgba(47, 36, 24, 0.1);
 
-  --display: 'Poppins', 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif;
+  --display: 'Playfair Display', 'Noto Serif Devanagari', 'Noto Serif Gujarati', serif;
   --serif: 'Poppins', 'Noto Sans Devanagari', 'Noto Sans Gujarati', sans-serif;
   --label: 'Poppins', 'Noto Sans Devanagari', sans-serif;
 
@@ -175,6 +175,33 @@ h1 {
   font-size: 2rem;
 }
 
+/* Navbar icons: thin and text-sized, so they sit like the page links. */
+.nav-icon {
+  font-size: 22px;
+  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Serif headings carry a little more weight than the Poppins body so they read
+   as bold, classic titles. (Pages that set their own weight still win.) */
+.font-headline-lg,
+.font-headline-lg-mobile,
+.font-headline-xl {
+  font-weight: 600;
+}
+.font-headline-md {
+  font-weight: 500;
+}
+/* Playfair defaults to old-style numerals ("5oo+"); use full-height ones. */
+.font-headline-md,
+.font-headline-lg,
+.font-headline-lg-mobile,
+.font-headline-xl,
+h1,
+h2,
+h3 {
+  font-variant-numeric: lining-nums;
+}
+
 a {
   color: var(--oxblood);
 }
@@ -197,6 +224,8 @@ a {
   display: flex;
   width: max-content;
   animation: marquee 34s linear infinite;
+  will-change: transform; /* keep it on its own layer: smooth, no repaint jank */
+  backface-visibility: hidden;
 }
 @media (prefers-reduced-motion: reduce) {
   .marquee-track { animation: none; }
@@ -330,5 +359,17 @@ html[lang='gu'] .menu__item-link {
   .t-modal,
   .t-overlay {
     transition: none !important;
+  }
+}
+
+/* Library reader: books are read online only. Printing while a book is open
+   prints nothing of it, and page images can't be dragged out or long-pressed. */
+.reader-protect img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+@media print {
+  body:has(.reader-protect) * {
+    visibility: hidden !important;
   }
 }

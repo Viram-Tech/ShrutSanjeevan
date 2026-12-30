@@ -37,9 +37,9 @@ export const seo = {
   },
 
   library: {
-    title: 'Digital Library — Read & Download Manuscripts | Shrutsanjivan',
+    title: 'Digital Library — Read Manuscripts Online | Shrutsanjivan',
     description:
-      'Read a preview of each digitized scripture online, or download the full text as a PDF. A growing reading room of Jain granths, free for every seeker.',
+      'Read each digitized scripture online, turning its pages like a book. A growing reading room of Jain granths, free for every seeker.',
     image: '/images/manuscript-cover.jpg',
   },
 

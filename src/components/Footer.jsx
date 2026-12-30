@@ -44,23 +44,32 @@ export default function Footer() {
     <footer className="border-t-2 border-brass/50 bg-[#EAE2D2] dark:bg-[#262016]">
       <div className="mx-auto w-full max-w-container-max px-margin-mobile py-stack-lg">
         {/* Top */}
-        <div className="flex flex-col gap-stack-lg lg:flex-row lg:items-start lg:justify-between">
-          {/* Left — brand + CTA */}
-          <div>
+        <div className="flex flex-col gap-stack-lg lg:flex-row lg:items-stretch lg:justify-between">
+          {/* Left — brand + CTA, then the miniature fills the space below and
+              ends level with the last line of the contact grid */}
+          <div className="flex flex-col">
             <div className="mb-8 flex items-center gap-3">
               <img src="/logo.png" alt="Shrutsanjivan" className="h-11 w-auto" />
-              <span className="font-headline-md text-[24px] text-sepia">Shrutsanjivan</span>
+              <span className="font-body-md text-[24px] text-sepia">Shrutsanjivan</span>
             </div>
             <Link
               to="/contact"
-              className="inline-flex items-center font-label-md text-base text-oxblood transition-colors hover:opacity-80"
+              className="inline-flex w-fit items-center font-label-md text-base text-oxblood transition-colors hover:opacity-80"
             >
               Contact us
             </Link>
+            <div className="relative mt-6 h-40 w-full max-w-xs lg:h-auto lg:min-h-0 lg:max-w-none lg:flex-1">
+              <img
+                src="/images/footer-miniature.jpg"
+                alt="Jain manuscript miniature of a seated Tirthankara with attendants"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full rounded-sm object-cover object-[50%_48%] ring-1 ring-brass/60 shadow-[0_6px_18px_rgba(60,40,20,0.18)]"
+              />
+            </div>
           </div>
 
           {/* Right — contact grid */}
-          <div className="grid grid-cols-1 gap-x-12 gap-y-8 sm:grid-cols-2 lg:min-w-[460px]">
+          <div className="grid grid-cols-1 gap-x-12 gap-y-8 sm:grid-cols-2 lg:min-w-[460px] lg:self-start">
             <InfoBlock label="Call us">
               079-35602863
               <br />

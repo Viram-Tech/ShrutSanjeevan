@@ -57,7 +57,7 @@ export default function ThemeToggle({ withLabel = false, darkLabel = 'Dark mode'
         type="button"
         onClick={toggle}
         aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-        className="flex w-full items-center gap-3 rounded-xl px-4 py-3 font-headline-md text-[17px] text-ink transition-colors hover:bg-cream-surface hover:text-oxblood"
+        className="flex w-full items-center gap-3 rounded-xl px-4 py-3 font-body-md text-[17px] text-ink transition-colors hover:bg-cream-surface hover:text-oxblood"
       >
         <span className="material-symbols-outlined text-oxblood">{icon}</span>
         {label}

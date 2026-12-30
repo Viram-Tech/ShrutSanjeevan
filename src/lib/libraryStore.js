@@ -8,8 +8,10 @@
 // The GROQ query below maps Sanity documents onto the exact shape Library.jsx
 // already expects, so the UI needs no knowledge of where the data came from:
 //   { id, title, author, language, topic, year, pages, summary,
-//     previewUrl, downloadUrl,
-//     chapters: [ { title, pages, previewUrl, downloadUrl } ] }
+//     pageSet, previewUrl, downloadUrl,
+//     chapters: [ { title, pages, pageSet, previewUrl, downloadUrl } ] }
+// `pageSet` names the uploaded page images the reader shows (lib/pageSource.js);
+// books without one are read from their PDF at `previewUrl`.
 // -----------------------------------------------------------------------------
 import { createClient } from '@sanity/client'
 import { SANITY } from '../config.js'
@@ -35,13 +37,15 @@ const LIBRARY_QUERY = `*[_type == "book"] | order(title asc){
   language,
   topic,
   year,
-  pages,
+  "pages": coalesce(pages, pageImages.count),
+  "pageSet": pageImages.setId,
   summary,
   "downloadUrl": coalesce(fullBookPdf.asset->url, previewPdf.asset->url),
   "previewUrl": coalesce(previewPdf.asset->url, fullBookPdf.asset->url),
   "chapters": chapters[]{
     title,
-    pages,
+    "pages": coalesce(pages, pageImages.count),
+    "pageSet": pageImages.setId,
     "downloadUrl": coalesce(pdf.asset->url, previewPdf.asset->url),
     "previewUrl": coalesce(previewPdf.asset->url, pdf.asset->url)
   }

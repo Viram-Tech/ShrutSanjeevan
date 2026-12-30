@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useLanguage } from '../context/LanguageContext.jsx'
 
 // A small site guide that answers "where do I find…" questions. It posts to
@@ -54,10 +54,160 @@ function reset(value) {
   return value
 }
 
+// The invitation bubble beside the launcher. It speaks all three site
+// languages in turn, whatever language the visitor has chosen, so everyone
+// sees that the guide works in theirs.
+const TEASERS = [
+  { lang: 'en', text: 'Search the archive and read with our AI guide' },
+  { lang: 'hi', text: 'बुद्धिमान सहायक की मदद से खोजें और पढ़ें' },
+  { lang: 'gu', text: 'બુદ્ધિશાળી સહાયકની મદદથી શોધો અને વાંચો' },
+]
+const TEASER_KEY = 'shrutsanjivan.guideTeaser' // dismissed for this visit
+const TEASER_DELAY = 2500 // ms before it appears
+const TEASER_CYCLE = 2500 // ms per language; it leaves after one pass through them
+const TEASER_FADE = 500 // ms, matches duration-500 on the bubble
+
+function GuideTeaser({ onOpen, onDismiss, closeLabel }) {
+  const [ready, setReady] = useState(false)
+  const [i, setI] = useState(0)
+  const [held, setHeld] = useState(false) // pointer or focus on it: don't leave mid-read
+  const [leaving, setLeaving] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), TEASER_DELAY)
+    return () => clearTimeout(t)
+  }, [])
+
+  // The homepage hero has its own buttons where the bubble sits, so there it
+  // waits until the hero has been scrolled mostly out of view.
+  const isHome = useLocation().pathname === '/'
+  const [pastHero, setPastHero] = useState(false)
+  useEffect(() => {
+    if (!isHome) return undefined
+    const onScroll = () => setPastHero(window.scrollY > window.innerHeight * 0.6)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [isHome])
+  const visible = ready && (!isHome || pastHero)
+  const shown = visible && !leaving
+
+  useEffect(() => {
+    if (!shown || held) return undefined
+    // With reduced motion the text stays put, for the same total time.
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const last = still || i === TEASERS.length - 1
+    const t = setTimeout(
+      () => (last ? setLeaving(true) : setI(i + 1)),
+      still ? TEASER_CYCLE * TEASERS.length : TEASER_CYCLE,
+    )
+    return () => clearTimeout(t)
+  }, [shown, held, i])
+
+  // Once faded out, it is done for this visit.
+  const dismiss = useRef(onDismiss)
+  useEffect(() => {
+    dismiss.current = onDismiss
+  })
+  useEffect(() => {
+    if (!leaving) return undefined
+    const t = setTimeout(() => dismiss.current(), TEASER_FADE)
+    return () => clearTimeout(t)
+  }, [leaving])
+
+  return (
+    <div
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+      className={`fixed bottom-[5.1rem] right-[5.1rem] z-[89] w-[min(19rem,calc(100vw-6.1rem))] origin-bottom-right transition-all duration-500 ease-out sm:bottom-[5.4rem] sm:right-[5.4rem] ${
+        shown ? 'scale-100 opacity-100' : 'pointer-events-none invisible scale-95 opacity-0'
+      }`}
+    >
+      {/* The bubble sits diagonally up and left of the launcher; its corner
+          tapers to a sharp point aimed at it. */}
+      <div className="relative rounded-2xl rounded-br-none border border-brass/50 bg-parchment px-4 pb-3.5 pt-3 shadow-[0_14px_34px_-12px_rgba(40,22,6,0.45)]">
+        <svg
+          viewBox="0 0 36 36"
+          className="pointer-events-none absolute -bottom-[15px] -right-[15px] h-9 w-9 fill-parchment stroke-brass/50"
+          aria-hidden="true"
+        >
+          <path d="M0 21.5 Q21 22 35 35 Q22 21 21.5 0" strokeLinejoin="round" />
+        </svg>
+        <button
+          type="button"
+          onClick={onOpen}
+          className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brass"
+        >
+          <span className="mb-1.5 flex items-center gap-1.5 font-label-md text-[11px] uppercase tracking-[0.16em] text-oxblood">
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+              <path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2zm7 11l.9 2.6 2.6.9-2.6.9L19 20l-.9-2.6-2.6-.9 2.6-.9L19 13z" />
+            </svg>
+            AI · English · हिन्दी · ગુજરાતી
+          </span>
+          {/* All three lines share one grid cell, so the bubble keeps the
+              height of the longest and never jumps as the language changes. */}
+          <span className="grid pr-4">
+            {TEASERS.map((m, k) => (
+              <span
+                key={m.lang}
+                lang={m.lang}
+                aria-hidden={k !== i}
+                className={`col-start-1 row-start-1 font-headline-md text-[17px] leading-snug text-ink transition-all duration-500 ${
+                  k === i ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0'
+                }`}
+              >
+                {m.text}
+              </span>
+            ))}
+          </span>
+          <span className="mt-2 flex gap-1" aria-hidden="true">
+            {TEASERS.map((m, k) => (
+              <span
+                key={m.lang}
+                className={`h-1 rounded-full transition-all duration-500 ${k === i ? 'w-4 bg-oxblood' : 'w-1 bg-brass/50'}`}
+              />
+            ))}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label={closeLabel}
+          className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-brass/50 bg-parchment text-ink/60 shadow-sm transition hover:text-oxblood"
+        >
+          <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+            <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export default function ChatWidget() {
   const { lang, t } = useLanguage()
   const c = t.chat
   const [open, setOpen] = useState(false)
+  const [teaser, setTeaser] = useState(() => {
+    if (import.meta.env.DEV) return true // local dev: play it on every refresh
+    try {
+      return sessionStorage.getItem(TEASER_KEY) !== '1'
+    } catch {
+      return true
+    }
+  })
+  const hideTeaser = () => {
+    setTeaser(false)
+    try {
+      sessionStorage.setItem(TEASER_KEY, '1')
+    } catch {
+      /* private mode — it just shows again next page load */
+    }
+  }
+  useEffect(() => {
+    if (open) hideTeaser()
+  }, [open])
   const [messages, setMessages] = useState([])
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
@@ -161,6 +311,10 @@ export default function ChatWidget() {
 
   return (
     <>
+      {teaser && !open && (
+        <GuideTeaser onOpen={() => setOpen(true)} onDismiss={hideTeaser} closeLabel={c.close} />
+      )}
+
       {/* Launcher */}
       <button
         type="button"

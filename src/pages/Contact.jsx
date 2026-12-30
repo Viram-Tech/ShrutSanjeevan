@@ -102,22 +102,6 @@ export default function Contact() {
     }
   }
 
-  const handleDonate = () => {
-    // TODO: Connect Razorpay Checkout here.
-    // 1. Load https://checkout.razorpay.com/v1/checkout.js
-    // 2. Create an order on your backend and get order_id.
-    // 3. const rzp = new window.Razorpay({
-    //      key: RAZORPAY_KEY_ID,
-    //      currency: 'INR',
-    //      name: 'Ratnatrayee Trust',
-    //      description: 'Dravya Sanjivan donation',
-    //      order_id,
-    //      handler: (res) => { /* verify payment on backend */ },
-    //    })
-    // 4. rzp.open()
-    window.alert('Online donations coming soon.')
-  }
-
   return (
     <>
       <Seo {...seo.contact} />
@@ -364,11 +348,11 @@ export default function Contact() {
             <p className="mb-stack-sm font-label-md text-label-md text-on-surface">Benefaction</p>
             <div className="grid grid-cols-2 gap-gutter">
               <div>
-                <p className="font-headline-md text-[24px] leading-none text-oxblood">₹4,00,000</p>
+                <p className="font-headline-md text-[24px] leading-none text-oxblood">₹5,00,000</p>
                 <p className="mt-1 font-label-md text-label-md text-text-muted">Granthank</p>
               </div>
               <div>
-                <p className="font-headline-md text-[24px] leading-none text-oxblood">₹3,00,000</p>
+                <p className="font-headline-md text-[24px] leading-none text-oxblood">₹4,00,000</p>
                 <p className="mt-1 font-label-md text-label-md text-text-muted">Granthratna</p>
               </div>
             </div>
@@ -417,40 +401,6 @@ export default function Contact() {
           Your sacred donation is an auspicious offering (Aahuti) in this &ldquo;Pushya&rdquo; Yagna
           begun by Shrutsanjivan.
         </p>
-
-        {/* Give online — Razorpay integration point (same block) */}
-        <div className="mt-stack-md border-t border-warm pt-stack-md">
-          <p className="eyebrow mb-3 text-brass">Give online</p>
-          <h2 className="mb-stack-sm font-headline-md text-headline-md text-sepia">Make a contribution</h2>
-        <p className="mb-stack-md max-w-3xl font-body-md text-body-md text-text-muted">
-          Support the preservation of India&rsquo;s scriptural heritage. Contribute securely online.
-        </p>
-
-        <div className="flex flex-col items-center gap-4 py-stack-sm text-center">
-          <button
-            type="button"
-            onClick={handleDonate}
-            aria-label="Donate Now — Secured by Razorpay"
-            className="inline-flex items-stretch overflow-hidden rounded-md border border-[#d7dbe3] bg-surface shadow-sm transition-shadow hover:shadow-md"
-          >
-            <span className="flex items-center justify-center bg-[#3395ff] px-3">
-              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#fff" d="M22.436 0l-11.91 7.773-1.174 4.276 6.625-4.297L11.65 24h4.391l7.732-24z" />
-                <path fill="#cfe4ff" d="M1.372 15.076L0 20.194l6.037-3.917 1.663-6.257z" />
-              </svg>
-            </span>
-            <span className="flex flex-col items-start px-6 py-2.5 text-left leading-tight">
-              <span className="font-body-md text-lg font-bold italic tracking-wide text-[#0d2366]">
-                Donate Now
-              </span>
-              <span className="text-[11px] italic tracking-[0.18em] text-[#8890a3]">
-                Secured by Razorpay
-              </span>
-            </span>
-          </button>
-          <p className="text-xs text-text-muted">Secure checkout coming soon.</p>
-          </div>
-        </div>
         </div>
       </section>
     </>

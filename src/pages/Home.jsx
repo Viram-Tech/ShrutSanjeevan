@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom'
 import CountUp from '../components/CountUp.jsx'
-import { blobB, blobC } from '../data/blobs.js'
+import HeroSlider from '../components/HeroSlider.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import Seo from '../components/Seo.jsx'
 import { seo } from '../data/seo.js'
-
-const gurudevBlobs = [blobB, blobC]
+import { tightIndic } from '../lib/tightIndic.jsx'
 
 const heroStats = [
   { to: 80000, from: 79000 },
@@ -15,7 +14,13 @@ const heroStats = [
 ]
 
 // Portraits are static; the text (name, title, bio, facts) is translated.
-const gurudevImages = ['/images/gurudev-rajendrasuri.jpg', '/images/gurudev-ratnasundarsuri.jpg']
+// The Gurudevs are cut out of their studio backdrops so they can stand in a
+// sandstone arch that matches the site. `fit` sizes/places each figure inside
+// the arch (both are centred today; adjust here if a portrait is replaced).
+const gurudevImages = [
+  { src: '/images/gurudev-rajendrasuri-cutout.webp', fit: { width: '100%', left: '0%' } },
+  { src: '/images/gurudev-ratnasundarsuri-bust.webp', fit: { width: '100%', left: '0%' } },
+]
 
 // Partner list. Logos are supplied on transparent backgrounds so the marquee
 // band can stay white.
@@ -29,35 +34,34 @@ const partners = [
 // wide viewport - otherwise the -50% scroll shows a gap between the two groups.
 const MARQUEE_REPEATS = 4
 
-function RevealList({ items }) {
+// Native digits for the step numbers, matching the language being read.
+const DIGITS = { hi: '०१२३४५६७८९', gu: '૦૧૨૩૪૫૬૭૮૯' }
+const localDigits = (n, lang) => (DIGITS[lang] ? String(n).replace(/\d/g, (d) => DIGITS[lang][d]) : String(n))
+
+// "How it works" steps: numbered, always visible (no hover needed, so phones
+// see them too), joined by a thin rule like entries in a register.
+function StepList({ items, lang }) {
   return (
-    <div className="space-y-2 mt-auto">
+    <ol className="mt-auto">
       {items.map((it, i) => (
-        <div key={it.title} className="group cursor-pointer">
-          <div className="relative overflow-hidden border-t border-warm pt-6 pb-4">
-            <div
-              className={`absolute left-0 top-0 h-[2px] bg-oxblood transition-all duration-500 group-hover:w-full ${
-                i === 0 ? 'w-1/3' : 'w-0'
-              }`}
-            />
-            <h3
-              className={`mb-2 text-lg font-normal transition-colors ${
-                i === 0 ? 'text-ink' : 'text-ink/55 group-hover:text-ink'
-              }`}
-            >
-              {it.title}
-            </h3>
-            <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-in-out group-hover:grid-rows-[1fr]">
-              <p className="overflow-hidden pr-4 text-sm leading-relaxed text-text-muted">{it.text}</p>
-            </div>
+        <li key={it.title} className="relative grid grid-cols-[2.25rem_1fr] gap-x-4 pb-7 last:pb-0">
+          {i < items.length - 1 && (
+            <span aria-hidden="true" className="absolute bottom-0 left-[1.125rem] top-10 w-px bg-brass/40" />
+          )}
+          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-oxblood/40 bg-parchment font-headline-md text-[17px] leading-none text-oxblood">
+            {localDigits(i + 1, lang)}
+          </span>
+          <div className="pt-1">
+            <h3 className="text-[17px] font-normal leading-snug text-ink">{it.title}</h3>
+            <p className="mt-1.5 max-w-md text-sm leading-relaxed text-text-muted">{it.text}</p>
           </div>
-        </div>
+        </li>
       ))}
-    </div>
+    </ol>
   )
 }
 
-function FeatureSection({ icon, eyebrow, title, intro, items, image, reverse, card, cardAlign = 'center' }) {
+function FeatureSection({ icon, eyebrow, title, intro, items, lang, image, reverse, card, cardAlign = 'center' }) {
   // Bleed the whole panel out to its side's viewport edge (removes the dark
   // gutter left by the centered container); the card stays centered within it.
   const bleed =
@@ -76,14 +80,14 @@ function FeatureSection({ icon, eyebrow, title, intro, items, image, reverse, ca
         {/* Text side */}
         <div className="flex w-full flex-col justify-between px-margin-mobile py-10 lg:w-2/5">
           <div>
-            {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
+            {eyebrow && <p className="eyebrow mb-4">{tightIndic(eyebrow)}</p>}
             <div className="mb-5 flex items-center gap-3">
               <span className="material-symbols-outlined text-2xl text-oxblood">{icon}</span>
               <h2 className="font-headline-lg text-headline-lg text-sepia">{title}</h2>
             </div>
             <p className="mb-8 max-w-md text-sm leading-relaxed text-text-muted">{intro}</p>
           </div>
-          <RevealList items={items} />
+          <StepList items={items} lang={lang} />
         </div>
 
         {/* Visual side — square panel; the texture fills right into the corners */}
@@ -102,39 +106,47 @@ function FeatureSection({ icon, eyebrow, title, intro, items, image, reverse, ca
   )
 }
 
+// Small brass lotus — the closing flourish used above the footer.
+function LotusMark({ className = '' }) {
+  return (
+    <svg
+      viewBox="0 0 64 32"
+      aria-hidden="true"
+      className={`text-brass ${className}`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {/* centre petal */}
+      <path d="M32 4c-4.5 5-6 10-6 14.5S28.5 27 32 28c3.5-1 6-5 6-9.5S36.5 9 32 4Z" />
+      {/* side petals */}
+      <path d="M28.5 26c-5.5-.5-10-3.5-12.5-9 4.8-.4 8.7 1 11.3 4" />
+      <path d="M35.5 26c5.5-.5 10-3.5 12.5-9-4.8-.4-8.7 1-11.3 4" />
+      {/* outer petals */}
+      <path d="M24 27c-6 .3-11.5-1.6-15-5.6 4.5-1.4 9 -.8 12.5 1.6" />
+      <path d="M40 27c6 .3 11.5-1.6 15-5.6-4.5-1.4-9-.8-12.5 1.6" />
+      {/* water line */}
+      <path d="M18 29.5h28" opacity=".6" />
+    </svg>
+  )
+}
+
 export default function Home() {
-  const { t } = useLanguage()
+  const { t, lang } = useLanguage()
   const h = t.home
   return (
     <>
       <Seo {...seo.home} />
-      {/* Hero — white background + brand logo on the left, hero lead text to its right. */}
+      {/* Hero — photo slideshow with the logo, lead text and controls over it. */}
       {/* First fold — hero grows to fill; the logo loop sits flush at the
           bottom of the viewport (no scroll needed to see it end). */}
-      <div className="flex min-h-[calc(100vh-4.5rem)] flex-col">
+      {/* The negative margin cancels Layout's top padding so the photos run up
+          behind the floating nav. */}
+      <div className="-mt-[5rem] flex min-h-screen flex-col">
       <section className="flex w-full flex-1 flex-col">
-        <div className="relative flex min-h-[52vh] w-full flex-1 items-center overflow-hidden bg-[#faf7f1] md:min-h-[64vh] dark:bg-straw">
-          {/* Brand logo — a large centered watermark on mobile; on desktop it
-              returns to the left as the full-opacity hero mark. */}
-          <img
-            src="/logo.png"
-            alt="Shrutsanjivan"
-            className="pointer-events-none absolute bottom-1/2 left-1/2 z-[5] w-[82%] max-w-[340px] -translate-x-1/2 translate-y-1/2 object-contain opacity-[0.24] md:left-[4%] md:w-[30%] md:max-w-[360px] md:translate-x-0 md:opacity-100"
-          />
-
-          <div
-            className="relative z-10 flex max-w-3xl flex-col px-margin-mobile py-stack-lg text-center [text-shadow:0_1px_8px_rgba(250,247,241,0.9)] md:ml-[44%] md:items-start md:pr-8 md:text-left md:[text-shadow:none] dark:[text-shadow:none]"
-          >
-            {/* The visible title of this page is the logo image, which leaves the
-                page with no <h1> for search engines and screen readers. This
-                supplies one without changing the design. */}
-            <h1 className="sr-only">Shrutsanjivan — {h.heroKicker}</h1>
-            <p className="eyebrow mb-4 self-center md:self-start">{h.heroKicker}</p>
-            <p className="font-headline-md text-[26px] leading-snug tracking-tight text-ink sm:text-[30px] md:text-[34px] md:tracking-normal">
-              {h.heroLead}
-            </p>
-          </div>
-        </div>
+        <HeroSlider />
       </section>
 
 
@@ -142,16 +154,21 @@ export default function Home() {
           (partner logos are supplied on transparent backgrounds). */}
       <section className="keep-light w-full overflow-hidden border-y border-[#e7dcc7] bg-white py-7">
         <div className="marquee-track">
+          {/* Two identical groups; the track slides by exactly one group (-50%)
+              and restarts, so the loop is seamless. Each logo sits in a fixed
+              size slot and loads eagerly — a lazy image has no width until it
+              arrives, which changed the track's length mid-scroll and broke
+              the loop. */}
           {[0, 1].map((g) => (
-            <div key={g} className="flex items-center gap-56 pr-56">
+            <div key={g} className="flex items-center gap-56 pr-56" aria-hidden={g === 1 || undefined}>
               {Array.from({ length: MARQUEE_REPEATS }).flatMap((_, r) =>
                 partners.map((p) => (
-                  <div key={`${p.name}-${r}`} className="flex shrink-0 items-center justify-center">
+                  <div key={`${p.name}-${r}`} className="flex h-14 w-44 shrink-0 items-center justify-center">
                     <img
                       src={p.logo}
-                      alt={p.name}
-                      loading="lazy"
-                      className="h-14 w-auto max-w-[11rem] object-contain"
+                      alt={g === 0 && r === 0 ? p.name : ''}
+                      decoding="async"
+                      className="max-h-full max-w-full object-contain"
                     />
                   </div>
                 )),
@@ -162,6 +179,74 @@ export default function Home() {
       </section>
       </div>
 
+      {/* Blessings of the Gurudevs — right after the first fold, side by side */}
+      <section className="w-full bg-[#faf7f1] py-20 lg:py-28 dark:bg-straw">
+        <div className="mx-auto w-full max-w-container-max px-margin-mobile">
+          <div className="mb-12 text-center lg:mb-16">
+            <p className="eyebrow mb-3">{tightIndic(h.reverence)}</p>
+            <h2 className="font-headline-xl text-[34px] leading-tight text-sepia md:text-[46px]">
+              {h.gurudevsTitle}
+            </h2>
+          </div>
+          {/* The two columns share one set of rows (CSS subgrid), so portrait,
+              title, name, bio and facts line up across both sides even when
+              their text wraps to different lengths. */}
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-2 md:gap-y-0 lg:gap-x-16">
+            {h.gurudevs.map((g, i) => (
+              <article
+                key={g.name}
+                className="grid grid-rows-[auto_auto_auto_auto_auto] justify-items-center text-center md:row-span-5 md:grid-rows-subgrid"
+              >
+                {/* Portrait — sandstone arch with a brass outline */}
+                <div className="relative w-full max-w-[340px] lg:max-w-[420px]">
+                  <div
+                    aria-hidden="true"
+                    className="absolute -inset-3 rounded-t-full border border-brass/50"
+                  />
+                  <div
+                    className="relative aspect-[4/4.7] w-full overflow-hidden rounded-t-full border border-brass/70 shadow-[0_18px_40px_rgba(92,64,30,0.18)]"
+                    style={{
+                      background:
+                        'radial-gradient(70% 55% at 50% 32%, #fbf1dc 0%, rgba(251,241,220,0) 70%), linear-gradient(180deg, #ecd9b4 0%, #d9bb86 100%)',
+                    }}
+                  >
+                    <img
+                      src={gurudevImages[i].src}
+                      alt={g.name}
+                      className="absolute bottom-0 max-w-none"
+                      style={gurudevImages[i].fit}
+                    />
+                  </div>
+                </div>
+                <p className="eyebrow eyebrow-tight mb-2 mt-10 self-end break-words text-brass">{tightIndic(g.title)}</p>
+                <h3 className="font-headline-lg text-[26px] leading-snug text-sepia break-words md:text-[30px]">
+                  {g.name}
+                </h3>
+                <p className="mt-4 max-w-md self-start text-sm leading-relaxed text-text-muted">{g.bio}</p>
+                {g.facts.length > 0 ? (
+                  <div className="mt-6 flex w-full max-w-[540px] flex-wrap justify-center gap-x-8 gap-y-3 self-start border-t border-warm pt-5">
+                    {g.facts.map((f) => (
+                      <div key={f.label}>
+                        <p className="font-headline-md text-[20px] leading-none text-oxblood">{f.value}</p>
+                        <p className="mt-1 font-label-md text-label-md text-text-muted">{f.label}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  // Same hairline and height as the facts row opposite, closed with
+                  // the binding-hole dots, so both columns finish level.
+                  <div className="mt-6 hidden h-[52px] w-full max-w-[540px] self-start items-center justify-center gap-2 border-t border-warm pt-5 md:flex">
+                    <span className="hole" />
+                    <span className="hole" />
+                    <span className="hole" />
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Feature 1 — Search & request */}
       <FeatureSection
         icon="travel_explore"
@@ -169,6 +254,7 @@ export default function Home() {
         title={h.search.title}
         intro={h.search.intro}
         items={h.search.steps}
+        lang={lang}
         image="/images/manuscript-texture.png"
         cardAlign="right"
         card={
@@ -196,7 +282,7 @@ export default function Home() {
             </div>
             <div className="p-4">
               <Link
-                to="/requests"
+                to="/search"
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-oxblood py-2.5 font-label-md text-label-md text-straw transition-colors hover:bg-maroon-dark"
               >
                 <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>chat</span>
@@ -209,7 +295,7 @@ export default function Home() {
 
       {/* Collection stats — between the two feature sections */}
       <section className="mx-auto w-full max-w-container-max px-margin-mobile py-24 lg:py-32">
-        <p className="eyebrow mb-3">{h.byNumbers}</p>
+        <p className="eyebrow mb-3">{tightIndic(h.byNumbers)}</p>
         <h2 className="mb-stack-md font-headline-lg text-headline-lg text-sepia">{h.digitalCollection}</h2>
         <div className="grid grid-cols-2 gap-gutter lg:grid-cols-4">
           {heroStats.map((s, i) => (
@@ -228,7 +314,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Feature 2 — Read & download (swapped) */}
+      {/* Feature 2 — Read online (swapped) */}
       <FeatureSection
         reverse
         icon="auto_stories"
@@ -236,6 +322,7 @@ export default function Home() {
         title={h.read.title}
         intro={h.read.intro}
         items={h.read.steps}
+        lang={lang}
         image="/images/manuscript-texture-2.jpg"
         cardAlign="left"
         card={
@@ -265,86 +352,21 @@ export default function Home() {
                   <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>auto_stories</span>
                   {h.read.readBtn}
                 </Link>
-                <Link
-                  to="/library"
-                  className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-oxblood py-2 font-label-md text-label-md text-oxblood transition-colors hover:bg-cream-surface"
-                >
-                  <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>download</span>
-                  {h.read.pdfBtn}
-                </Link>
               </div>
             </div>
           </div>
         }
       />
 
-      {/* Blessings of the Gurudevs — just before the footer */}
-      <section className="mx-auto w-full max-w-container-max px-margin-mobile pb-20 pt-16 lg:pb-40 lg:pt-32">
-        <div className="mb-6 text-center lg:mb-stack-md">
-          <p className="eyebrow mb-3">{h.reverence}</p>
-          <h2 className="font-headline-lg text-headline-lg text-sepia">{h.gurudevsTitle}</h2>
-        </div>
-        <svg width="0" height="0" className="absolute" aria-hidden="true">
-          <defs>
-            {gurudevBlobs.map((d, i) => (
-              <clipPath key={i} id={`gurudev-blob-${i}`} clipPathUnits="objectBoundingBox">
-                {/* grow only the 2nd blob 9% so more of the portrait (hair) shows */}
-                <path d={d} transform={i === 1 ? 'translate(0.5 0.5) scale(1.09) translate(-0.5 -0.5)' : undefined} />
-              </clipPath>
-            ))}
-          </defs>
-        </svg>
-        <div className="mx-auto flex max-w-5xl flex-col gap-10 lg:gap-stack-lg">
-          {h.gurudevs.map((g, i) => (
-            <div
-              key={g.name}
-              className={`flex flex-col gap-4 lg:min-h-[420px] lg:items-center lg:gap-6 ${
-                i % 2 === 1 ? 'lg:flex-row-reverse' : 'lg:flex-row'
-              }`}
-            >
-              {/* Portrait — organic blob frame */}
-              <div className="relative mx-auto w-full max-w-[220px] self-center sm:max-w-[300px] lg:mx-0 lg:w-[42%] lg:max-w-[470px] lg:shrink-0">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-[-10%]"
-                  style={{
-                    background:
-                      'radial-gradient(58% 58% at 50% 42%, rgba(217,164,65,0.26) 0%, rgba(217,164,65,0.08) 46%, rgba(217,164,65,0) 70%)',
-                  }}
-                />
-                <img
-                  src={gurudevImages[i]}
-                  alt={g.name}
-                  className="relative aspect-[4/4.4] w-full object-cover object-top"
-                  style={{ clipPath: `url(#gurudev-blob-${i})` }}
-                />
-              </div>
-              {/* Text — no container */}
-              <div
-                className={`flex min-w-0 flex-1 flex-col justify-center gap-4 ${
-                  i % 2 === 1 ? 'lg:pr-4' : 'lg:pl-4'
-                }`}
-              >
-                <div>
-                  <p className="eyebrow eyebrow-tight mb-2 break-words text-brass">{g.title}</p>
-                  <h3 className="font-headline-md text-[24px] leading-snug text-sepia break-words">{g.name}</h3>
-                </div>
-                <p className="max-w-2xl text-sm leading-relaxed text-text-muted">{g.bio}</p>
-                {g.facts.length > 0 && (
-                  <div className="flex flex-wrap gap-x-6 gap-y-3 border-t border-warm pt-4 lg:gap-x-8">
-                    {g.facts.map((f) => (
-                      <div key={f.label}>
-                        <p className="font-headline-md text-[19px] leading-none text-oxblood">{f.value}</p>
-                        <p className="mt-1 font-label-md text-label-md text-text-muted">{f.label}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+
+      {/* Closing ornament before the footer: hairlines that fade in from the
+          edges toward a small brass lotus, like the flourish that closes a
+          manuscript chapter. */}
+      <div aria-hidden="true" className="mx-auto flex w-full max-w-3xl items-center gap-5 px-margin-mobile py-16 lg:py-24">
+        <span className="h-px flex-1 bg-gradient-to-r from-transparent via-brass/40 to-brass/70" />
+        <LotusMark className="h-7 w-14 shrink-0" />
+        <span className="h-px flex-1 bg-gradient-to-l from-transparent via-brass/40 to-brass/70" />
+      </div>
     </>
   )
 }

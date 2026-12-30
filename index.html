@@ -11,9 +11,40 @@
       rel="stylesheet"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
       rel="stylesheet"
     />
+    <!--
+      Material Symbols draws icons from ligature words ("search", "close"…).
+      Until the font arrives those words would show as plain text, so icons stay
+      invisible (but keep their 1em square) until the font has loaded. If it
+      never loads, they are revealed after 4s so nothing stays hidden forever.
+    -->
+    <style>
+      .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        overflow: hidden;
+      }
+      html:not(.icons-ready) .material-symbols-outlined {
+        visibility: hidden;
+      }
+    </style>
+    <script>
+      ;(function () {
+        var done = function () {
+          document.documentElement.classList.add('icons-ready')
+        }
+        if (document.fonts && document.fonts.load) {
+          document.fonts.load('24px "Material Symbols Outlined"').then(function (f) {
+            if (f.length) done()
+          })
+        } else {
+          done()
+        }
+        setTimeout(done, 4000)
+      })()
+    </script>
     <!--
       Fallback <head> tags — what a crawler or link scraper sees before any
       JavaScript runs. Once the app mounts, src/components/Seo.jsx overwrites

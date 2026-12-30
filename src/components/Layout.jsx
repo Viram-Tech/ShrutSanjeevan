@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Outlet, Link, useLocation } from 'react-router-dom'
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import Footer from './Footer.jsx'
 import ChatWidget from './ChatWidget.jsx'
@@ -17,10 +17,21 @@ export default function Layout() {
   const { pathname } = useLocation()
   const isHome = pathname === '/'
   const isArchivePage = pathname.startsWith('/search')
+  const isRequestsPage = pathname.startsWith('/requests')
+  const navigate = useNavigate()
+  const [navQuery, setNavQuery] = useState('')
+
+  // Navbar search — sends the keyword to the Archive, which reads ?q=.
+  const submitNavSearch = (e) => {
+    e.preventDefault()
+    const q = navQuery.trim()
+    navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search')
+    setNavQuery('')
+  }
   const reduce = useReducedMotion()
 
-  // Primary inline links shown on desktop. Archive also keeps its icon on the
-  // right, which swaps to the request list while on the archive page.
+  // Primary inline links shown on desktop. Search and the request list — the
+  // platform's core actions — always sit on the right as well.
   const navLinks = [
     { to: '/', label: t.nav.home },
     { to: '/about', label: t.nav.about },
@@ -44,10 +55,15 @@ export default function Layout() {
     { link: '/contact', text: t.nav.contact, image: '/images/garden-strip.jpg' },
   ]
 
-  // On navigation, close the menu and jump to the top of the new page.
+  // On navigation, close the menu and jump to the top of the new page. Moving
+  // between library views (/library ↔ /library/<book>/…) only opens or closes
+  // a dialog over the same list, so the scroll position is kept there.
+  const prevPath = useRef(pathname)
   useEffect(() => {
     setMenuOpen(false)
-    window.scrollTo(0, 0)
+    const withinLibrary = prevPath.current.startsWith('/library') && pathname.startsWith('/library')
+    prevPath.current = pathname
+    if (!withinLibrary) window.scrollTo(0, 0)
   }, [pathname])
 
   // Lock body scroll while the full-screen menu is open
@@ -101,7 +117,8 @@ export default function Layout() {
           `keep-light` pins the pill (and its dropdown) to the light palette in dark
           mode so the logo video's white background blends into it — no plate needed.
           It also goes fully opaque in dark mode: a translucent white over dark page
-          content would drag the video's multiply blend back down to grey. */}
+          content would drag the video's multiply blend back down to grey. The same
+          goes for the homepage, where the dark hero photos run behind it. */}
       <motion.nav
         initial={false}
         animate={{
@@ -116,7 +133,9 @@ export default function Layout() {
           boxShadow: scrolled ? '0 12px 32px rgba(0,0,0,0.12)' : '0 6px 20px rgba(0,0,0,0.08)',
         }}
         transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 200, damping: 50 }}
-        className="keep-light fixed inset-x-0 z-50 mx-auto flex w-[calc(100%-2rem)] items-center gap-2 rounded-full border border-warm/60 bg-surface/70 backdrop-blur-md supports-[backdrop-filter]:bg-surface/60 dark:bg-surface sm:gap-6 lg:gap-8"
+        className={`keep-light fixed inset-x-0 z-50 mx-auto flex w-[calc(100%-2rem)] items-center gap-2 rounded-full border border-warm/60 sm:gap-6 lg:gap-8 ${
+          isHome ? 'bg-surface' : 'bg-surface/70 backdrop-blur-md supports-[backdrop-filter]:bg-surface/60 dark:bg-surface'
+        }`}
       >
         {/* Left: logo + wordmark */}
         <Link
@@ -141,7 +160,7 @@ export default function Layout() {
               aria-hidden="true"
             />
           </span>
-          <span className="truncate font-headline-lg text-[15px] leading-[1.35] text-sepia sm:text-[24px]">
+          <span className="truncate font-body-md text-[15px] leading-[1.35] text-sepia sm:text-[24px] lg:overflow-visible lg:whitespace-nowrap">
             Shrutsanjivan
           </span>
         </Link>
@@ -162,33 +181,62 @@ export default function Layout() {
           ))}
         </ul>
 
-        {/* Right: contextual archive/request icon, controls, mobile menu */}
-        <div className="flex shrink-0 items-center justify-end gap-0.5 sm:flex-1 sm:gap-2">
-          {isArchivePage ? (
-            // On the archive page the icon becomes the request list, badged with its count.
-            <Link
-              to="/requests"
-              aria-label={`${t.requestCart}${count > 0 ? ` (${count})` : ''}`}
-              title={t.requestCart}
-              className="relative flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-cream-surface hover:text-oxblood"
+        {/* Right: search, request list, controls, mobile menu */}
+        <div className="flex shrink-0 items-center justify-end gap-1 sm:flex-1 sm:gap-2">
+          {/* Search — a real search field on wide screens while the bar is at
+              full width (not on the Archive page, which has its own big search
+              box); once the bar shrinks on scroll it folds into the highlighted
+              icon button so the brand name keeps its room. Always visible. */}
+          {!isArchivePage && (
+            <form
+              onSubmit={submitNavSearch}
+              role="search"
+              className={`hidden items-center gap-2 border-b border-ink/15 py-1 transition-colors focus-within:border-oxblood/60 ${
+                scrolled ? '' : 'xl:flex'
+              }`}
             >
-              <span className="material-symbols-outlined">list_alt</span>
-              {count > 0 && (
-                <sup className="absolute right-0.5 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-oxblood px-1 text-[10px] font-bold leading-none text-straw">
-                  {count}
-                </sup>
-              )}
-            </Link>
-          ) : (
-            <Link
-              to="/search"
-              aria-label={t.nav.archive}
-              title={t.nav.archive}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-cream-surface hover:text-oxblood"
-            >
-              <span className="material-symbols-outlined">search</span>
-            </Link>
+              <span className="material-symbols-outlined nav-icon text-ink/70">search</span>
+              <input
+                type="search"
+                value={navQuery}
+                onChange={(e) => setNavQuery(e.target.value)}
+                placeholder={`${t.nav.search}…`}
+                aria-label={t.nav.search}
+                className="w-36 border-0 bg-transparent p-0 text-sm text-ink outline-none placeholder:text-ink/50 focus:ring-0 2xl:w-48"
+              />
+              {/* Enter submits; the hidden button keeps that working for all browsers. */}
+              <button type="submit" className="sr-only">
+                {t.nav.search}
+              </button>
+            </form>
           )}
+          <Link
+            to="/search"
+            aria-label={t.nav.archive}
+            title={t.nav.archive}
+            className={`flex h-10 w-10 items-center justify-center transition-colors ${
+              isArchivePage ? 'text-oxblood' : 'text-ink/80 hover:text-oxblood'
+            } ${isArchivePage || scrolled ? '' : 'xl:hidden'}`}
+          >
+            <span className="material-symbols-outlined nav-icon">search</span>
+          </Link>
+
+          {/* Request list — always visible, badged with its count. */}
+          <Link
+            to="/requests"
+            aria-label={`${t.requestCart}${count > 0 ? ` (${count})` : ''}`}
+            title={t.requestCart}
+            className={`relative flex h-10 w-10 items-center justify-center transition-colors ${
+              isRequestsPage ? 'text-oxblood' : 'text-ink/80 hover:text-oxblood'
+            }`}
+          >
+            <span className="material-symbols-outlined nav-icon">list_alt</span>
+            {count > 0 && (
+              <sup className="absolute right-0.5 top-1 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-oxblood px-1 text-[9px] font-semibold leading-none text-straw">
+                {count}
+              </sup>
+            )}
+          </Link>
           {/* Desktop only — on mobile the theme toggle lives inside the menu. */}
           <span className="hidden lg:block">
             {/* TEMPORARY: dark-mode toggle hidden — <ThemeToggle /> */}
@@ -201,7 +249,7 @@ export default function Layout() {
             aria-expanded={menuOpen}
             className="flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-cream-surface hover:text-oxblood lg:hidden"
           >
-            <span className="material-symbols-outlined">{menuOpen ? 'close' : 'menu'}</span>
+            <span className="material-symbols-outlined nav-icon">{menuOpen ? 'close' : 'menu'}</span>
           </button>
         </div>
 
@@ -222,7 +270,7 @@ export default function Layout() {
                     <Link
                       to={item.link}
                       onClick={() => setMenuOpen(false)}
-                      className={`block rounded-xl px-4 py-3 font-headline-md text-[17px] transition-colors ${
+                      className={`block rounded-xl px-4 py-3 font-body-md text-[17px] transition-colors ${
                         isActive(item.link)
                           ? 'bg-cream-surface text-oxblood'
                           : 'text-ink hover:bg-cream-surface hover:text-oxblood'

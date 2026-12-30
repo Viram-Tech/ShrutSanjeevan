@@ -24,6 +24,14 @@ export const translations = {
       heroLead:
         'Shrutsanjivan, an initiative of the Ratnatrayee Trust, is devoted to rejuvenating our ancient manuscript treasure — transcribing, researching, editing and digitizing the scriptural heritage so that knowledge once locked in bhandars can be read by anyone, anywhere.',
       heroKicker: 'Reviving ancient manuscripts',
+      heroSlider: {
+        aboutUs: 'About us',
+        pause: 'Pause slideshow',
+        play: 'Play slideshow',
+        prev: 'Previous photo',
+        next: 'Next photo',
+        alts: ['Portrait of Pujya Gurudev', 'Pujya Gurudev receiving the Padma Bhushan medal', 'Pujya Gurudev in conversation with a visitor', 'Pujya Gurudev walking with fellow monks through a hall filled with devotees'],
+      },
       heroCta: 'Browse the archive',
       supportOf: 'With the support of',
       partnerRoles: {
@@ -41,9 +49,10 @@ export const translations = {
         intro:
           'Browse tens of thousands of catalogued manuscripts, collect the ones you want, and send your request to the kendra in a single step.',
         steps: [
-          { title: 'Search the catalogue', text: 'Look across languages, authors, bhandars and topics to find the exact text you need.' },
-          { title: 'Add to your request list', text: 'Collect the manuscripts you want and keep them together as you browse.' },
-          { title: 'Send your request', text: 'Share the list with the kendra in one tap over WhatsApp or email.' },
+          { title: 'Search the archive', text: 'Type a title, author, bhandar or topic — in English, or in Hindi or Gujarati with the on-screen keyboard. Advanced search narrows it by language and type.' },
+          { title: 'Add to your request list', text: 'Tap Add beside any manuscript you need. The list is kept for you as you go on browsing.' },
+          { title: 'Send your request', text: 'Open the request list from the top bar and send it to the kendra over WhatsApp or email.' },
+
         ],
         requestList: 'Request list',
         requestWhatsApp: 'Request via WhatsApp',
@@ -53,16 +62,15 @@ export const translations = {
       stats: ['Books & E-Books', 'Published granths', 'Published books', 'Languages'],
       read: {
         eyebrow: 'Study at your pace',
-        title: 'Read & download',
+        title: 'Read online',
         intro:
-          'Preview each digitized scripture online, then download the full text to keep — freely, with no barrier to access.',
+          'Read each digitized scripture online, turning its pages like a book — freely, with no barrier to access.',
         steps: [
-          { title: 'Read a preview online', text: 'Open a portion of each digitized scripture right in your browser.' },
-          { title: 'Download the full text', text: 'Take the complete PDF with you for study, offline and at your own pace.' },
-          { title: 'Freely accessible', text: 'The library is open to every scholar, seeker and devotee — no barrier.' },
+          { title: 'Find a book', text: 'Open the Library and browse, or narrow it by language and topic.' },
+          { title: 'Read it as a book', text: 'Open a chapter and turn its pages, zooming in on any detail.' },
+          { title: 'Share a page', text: 'Send a link that opens on the very page you are reading.' },
         ],
         readBtn: 'Read',
-        pdfBtn: 'PDF',
       },
       reverence: 'With reverence',
       gurudevsTitle: 'Blessings of the Gurudevs',
@@ -93,7 +101,7 @@ export const translations = {
     libraryPage: {
       eyebrow: 'The reading room',
       title: 'Library',
-      subtitle: 'Read a preview of each digitized scripture online, or download the full text.',
+      subtitle: 'Read each digitized scripture online, turning its pages like a book.',
       downloaded: 'manuscripts downloaded',
     },
     requestsPage: {
@@ -119,6 +127,10 @@ export const translations = {
     libraryBtn: 'Enter the library',
     chooseLanguage: 'Select a language',
     requestCart: 'Request list',
+    ourWork: {
+      eyebrow: 'Our work',
+      lede: 'The works Shrutsanjivan is now researching and editing from ancient manuscripts, ahead of publication. Each is described here in the kendra’s own words.',
+    },
     about: {
       eyebrow: 'परिचय · About us',
       title: 'Our story, vision & values',
@@ -172,6 +184,14 @@ export const translations = {
       heroLead:
         'श्रुतसंजीवन, रत्नत्रयी ट्रस्ट की एक पहल, हमारी प्राचीन पांडुलिपि-निधि को पुनर्जीवित करने के लिए समर्पित है — प्रतिलेखन, अनुसंधान, संपादन और डिजिटलीकरण के माध्यम से शास्त्रीय विरासत को इस प्रकार सहेजना कि भंडारों में बंद ज्ञान हर किसी तक, हर कहीं पहुँच सके।',
       heroKicker: 'प्राचीन पांडुलिपियों का पुनरुद्धार',
+      heroSlider: {
+        aboutUs: 'हमारे बारे में',
+        pause: 'स्लाइड शो रोकें',
+        play: 'स्लाइड शो चलाएँ',
+        prev: 'पिछली तस्वीर',
+        next: 'अगली तस्वीर',
+        alts: ['पूज्य गुरुदेव का चित्र', 'पद्म भूषण पदक ग्रहण करते पूज्य गुरुदेव', 'एक आगंतुक से वार्तालाप करते पूज्य गुरुदेव', 'श्रद्धालुओं से भरे सभामंडप में मुनियों के साथ पधारते पूज्य गुरुदेव'],
+      },
       heroCta: 'संग्रह देखें',
       supportOf: 'जिनके सहयोग से',
       partnerRoles: {
@@ -189,9 +209,10 @@ export const translations = {
         intro:
           'हज़ारों सूचीबद्ध पांडुलिपियाँ देखें, जो चाहिए उन्हें संग्रहित करें, और एक ही चरण में केंद्र को अपना अनुरोध भेजें।',
         steps: [
-          { title: 'सूची खोजें', text: 'भाषाओं, लेखकों, भंडारों और विषयों में खोजकर वही पाठ पाएँ जिसकी आपको आवश्यकता है।' },
-          { title: 'अपनी अनुरोध सूची में जोड़ें', text: 'जो पांडुलिपियाँ आप चाहते हैं उन्हें संग्रहित करें और ब्राउज़ करते समय एक साथ रखें।' },
-          { title: 'अपना अनुरोध भेजें', text: 'सूची को व्हाट्सएप या ईमेल पर एक टैप में केंद्र के साथ साझा करें।' },
+          { title: 'आर्काइव में खोजें', text: 'शीर्षक, लेखक, भंडार या विषय लिखें — अंग्रेज़ी में, या स्क्रीन कीबोर्ड से हिंदी या गुजराती में। एडवांस्ड सर्च से भाषा और प्रकार के अनुसार छाँटें।' },
+          { title: 'अनुरोध सूची में जोड़ें', text: 'जिस पांडुलिपि की आवश्यकता हो, उसके पास जोड़ें दबाएँ। ब्राउज़ करते समय आपकी सूची सहेजी रहती है।' },
+          { title: 'अनुरोध भेजें', text: 'ऊपर की पट्टी से अनुरोध सूची खोलें और उसे व्हाट्सएप या ईमेल से केंद्र को भेजें।' },
+
         ],
         requestList: 'अनुरोध सूची',
         requestWhatsApp: 'व्हाट्सएप पर अनुरोध करें',
@@ -201,16 +222,15 @@ export const translations = {
       stats: ['पुस्तकें और ई-पुस्तकें', 'प्रकाशित ग्रंथ', 'प्रकाशित पुस्तकें', 'भाषाएँ'],
       read: {
         eyebrow: 'अपनी गति से अध्ययन करें',
-        title: 'पढ़ें और डाउनलोड करें',
+        title: 'ऑनलाइन पढ़ें',
         intro:
-          'प्रत्येक डिजिटल शास्त्र का ऑनलाइन पूर्वावलोकन करें, फिर पूरा पाठ नि:शुल्क डाउनलोड करके अपने पास रखें — बिना किसी बाधा के।',
+          'प्रत्येक डिजिटल शास्त्र को ऑनलाइन पढ़ें, पुस्तक की तरह पन्ने पलटते हुए — नि:शुल्क, बिना किसी बाधा के।',
         steps: [
-          { title: 'ऑनलाइन पूर्वावलोकन पढ़ें', text: 'प्रत्येक डिजिटल शास्त्र का एक अंश सीधे अपने ब्राउज़र में खोलें।' },
-          { title: 'पूरा पाठ डाउनलोड करें', text: 'अध्ययन के लिए पूरी PDF अपने साथ ले जाएँ, ऑफ़लाइन और अपनी गति से।' },
-          { title: 'नि:शुल्क सुलभ', text: 'यह पुस्तकालय हर विद्वान, जिज्ञासु और भक्त के लिए खुला है — कोई बाधा नहीं।' },
+          { title: 'पुस्तक खोजें', text: 'पुस्तकालय खोलें और देखें, या भाषा और विषय के अनुसार छाँटें।' },
+          { title: 'पुस्तक की तरह पढ़ें', text: 'किसी अध्याय को खोलें और पन्ने पलटें, किसी भी अंश को बड़ा करके देखें।' },
+          { title: 'पन्ना साझा करें', text: 'ऐसी लिंक भेजें जो ठीक उसी पन्ने पर खुले जिसे आप पढ़ रहे हैं।' },
         ],
         readBtn: 'पढ़ें',
-        pdfBtn: 'PDF',
       },
       reverence: 'श्रद्धापूर्वक',
       gurudevsTitle: 'गुरुदेवों का आशीर्वाद',
@@ -241,7 +261,7 @@ export const translations = {
     libraryPage: {
       eyebrow: 'वाचनालय',
       title: 'पुस्तकालय',
-      subtitle: 'प्रत्येक डिजिटल शास्त्र का ऑनलाइन पूर्वावलोकन पढ़ें, या पूरा पाठ डाउनलोड करें।',
+      subtitle: 'प्रत्येक डिजिटल शास्त्र को ऑनलाइन, पुस्तक की तरह पन्ने पलटते हुए पढ़ें।',
       downloaded: 'पांडुलिपियाँ डाउनलोड हुईं',
     },
     requestsPage: {
@@ -267,6 +287,10 @@ export const translations = {
     libraryBtn: 'पुस्तकालय में प्रवेश करें',
     chooseLanguage: 'अपनी भाषा चुनें',
     requestCart: 'अनुरोध सूची',
+    ourWork: {
+      eyebrow: 'हमारा कार्य',
+      lede: 'प्राचीन पांडुलिपियों के आधार पर श्रुतसंजीवन द्वारा वर्तमान में संशोधित-संपादित किए जा रहे ग्रंथ, जो शीघ्र ही प्रकाशित होंगे।',
+    },
     about: {
       eyebrow: 'परिचय · हमारे बारे में',
       title: 'हमारी कहानी, दृष्टि और मूल्य',
@@ -320,6 +344,14 @@ export const translations = {
       heroLead:
         'શ્રુતસંજીવન, રત્નત્રયી ટ્રસ્ટની એક પહેલ, આપણી પ્રાચીન હસ્તપ્રત-નિધિને પુનર્જીવિત કરવા સમર્પિત છે — પ્રતિલેખન, સંશોધન, સંપાદન અને ડિજિટલીકરણ દ્વારા શાસ્ત્રીય વારસાને એવી રીતે સાચવવો કે ભંડારોમાં બંધ જ્ઞાન દરેક સુધી, ગમે ત્યાં પહોંચી શકે.',
       heroKicker: 'પ્રાચીન હસ્તપ્રતોનું પુનરુત્થાન',
+      heroSlider: {
+        aboutUs: 'અમારા વિશે',
+        pause: 'સ્લાઇડ શો થોભાવો',
+        play: 'સ્લાઇડ શો ચલાવો',
+        prev: 'પાછલી તસવીર',
+        next: 'આગલી તસવીર',
+        alts: ['પૂજ્ય ગુરુદેવની તસવીર', 'પદ્મ ભૂષણ પદક સ્વીકારતા પૂજ્ય ગુરુદેવ', 'મુલાકાતી સાથે વાતચીત કરતા પૂજ્ય ગુરુદેવ', 'શ્રદ્ધાળુઓથી ભરેલા સભામંડપમાં મુનિઓ સાથે પધારતા પૂજ્ય ગુરુદેવ'],
+      },
       heroCta: 'સંગ્રહ જુઓ',
       supportOf: 'જેમના સહયોગથી',
       partnerRoles: {
@@ -337,9 +369,10 @@ export const translations = {
         intro:
           'હજારો સૂચિબદ્ધ હસ્તપ્રતો જુઓ, જે જોઈએ તે એકત્રિત કરો, અને એક જ પગલામાં કેન્દ્રને તમારી વિનંતી મોકલો.',
         steps: [
-          { title: 'સૂચિ શોધો', text: 'ભાષાઓ, લેખકો, ભંડારો અને વિષયોમાં શોધીને તમને જોઈતો ચોક્કસ પાઠ શોધો.' },
-          { title: 'તમારી વિનંતી યાદીમાં ઉમેરો', text: 'તમને જોઈતી હસ્તપ્રતો એકત્રિત કરો અને બ્રાઉઝ કરતી વખતે તેમને સાથે રાખો.' },
-          { title: 'તમારી વિનંતી મોકલો', text: 'યાદી વોટ્સએપ કે ઈમેલ પર એક ટૅપમાં કેન્દ્ર સાથે શેર કરો.' },
+          { title: 'આર્કાઇવમાં શોધો', text: 'શીર્ષક, લેખક, ભંડાર કે વિષય લખો — અંગ્રેજીમાં, અથવા સ્ક્રીન કીબોર્ડથી હિન્દી કે ગુજરાતીમાં. એડવાન્સ્ડ સર્ચથી ભાષા અને પ્રકાર પ્રમાણે ગાળો.' },
+          { title: 'વિનંતી યાદીમાં ઉમેરો', text: 'જે હસ્તપ્રત જોઈએ તેની પાસે ઉમેરો દબાવો. બ્રાઉઝ કરતાં તમારી યાદી સચવાયેલી રહે છે.' },
+          { title: 'વિનંતી મોકલો', text: 'ઉપરની પટ્ટીમાંથી વિનંતી યાદી ખોલો અને તેને વોટ્સએપ કે ઈમેલથી કેન્દ્રને મોકલો.' },
+
         ],
         requestList: 'વિનંતી યાદી',
         requestWhatsApp: 'વોટ્સએપ પર વિનંતી કરો',
@@ -349,16 +382,15 @@ export const translations = {
       stats: ['પુસ્તકો અને ઈ-પુસ્તકો', 'પ્રકાશિત ગ્રંથ', 'પ્રકાશિત પુસ્તકો', 'ભાષાઓ'],
       read: {
         eyebrow: 'તમારી ગતિએ અભ્યાસ કરો',
-        title: 'વાંચો અને ડાઉનલોડ કરો',
+        title: 'ઓનલાઈન વાંચો',
         intro:
-          'દરેક ડિજિટલ શાસ્ત્રનું ઓનલાઈન પૂર્વાવલોકન કરો, પછી આખો પાઠ નિ:શુલ્ક ડાઉનલોડ કરીને તમારી પાસે રાખો — કોઈ અવરોધ વિના.',
+          'દરેક ડિજિટલ શાસ્ત્ર ઓનલાઈન વાંચો, પુસ્તકની જેમ પાનાં ફેરવતાં — નિ:શુલ્ક, કોઈ અવરોધ વિના.',
         steps: [
-          { title: 'ઓનલાઈન પૂર્વાવલોકન વાંચો', text: 'દરેક ડિજિટલ શાસ્ત્રનો એક અંશ સીધો તમારા બ્રાઉઝરમાં ખોલો.' },
-          { title: 'આખો પાઠ ડાઉનલોડ કરો', text: 'અભ્યાસ માટે આખી PDF તમારી સાથે લઈ જાઓ, ઓફલાઈન અને તમારી ગતિએ.' },
-          { title: 'નિ:શુલ્ક સુલભ', text: 'આ પુસ્તકાલય દરેક વિદ્વાન, જિજ્ઞાસુ અને ભક્ત માટે ખુલ્લું છે — કોઈ અવરોધ નથી.' },
+          { title: 'પુસ્તક શોધો', text: 'પુસ્તકાલય ખોલો અને જુઓ, અથવા ભાષા અને વિષય પ્રમાણે ગાળો.' },
+          { title: 'પુસ્તકની જેમ વાંચો', text: 'કોઈ અધ્યાય ખોલો અને પાનાં ફેરવો, કોઈ પણ ભાગ મોટો કરીને જુઓ.' },
+          { title: 'પાનું શેર કરો', text: 'એવી લિંક મોકલો જે બરાબર એ જ પાને ખૂલે જે તમે વાંચી રહ્યા છો.' },
         ],
         readBtn: 'વાંચો',
-        pdfBtn: 'PDF',
       },
       reverence: 'શ્રદ્ધાપૂર્વક',
       gurudevsTitle: 'ગુરુદેવોના આશીર્વાદ',
@@ -389,7 +421,7 @@ export const translations = {
     libraryPage: {
       eyebrow: 'વાચનાલય',
       title: 'પુસ્તકાલય',
-      subtitle: 'દરેક ડિજિટલ શાસ્ત્રનું ઓનલાઈન પૂર્વાવલોકન વાંચો, અથવા આખો પાઠ ડાઉનલોડ કરો.',
+      subtitle: 'દરેક ડિજિટલ શાસ્ત્ર ઓનલાઈન, પુસ્તકની જેમ પાનાં ફેરવતાં વાંચો.',
       downloaded: 'હસ્તપ્રતો ડાઉનલોડ થઈ',
     },
     requestsPage: {
@@ -415,6 +447,10 @@ export const translations = {
     libraryBtn: 'પુસ્તકાલયમાં પ્રવેશો',
     chooseLanguage: 'તમારી ભાષા પસંદ કરો',
     requestCart: 'વિનંતી યાદી',
+    ourWork: {
+      eyebrow: 'અમારું કાર્ય',
+      lede: 'પ્રાચીન હસ્તપ્રતોના આધારે શ્રુતસંજીવન દ્વારા હાલમાં સંશોધિત-સંપાદિત થઈ રહેલા ગ્રંથો, જે ટૂંક સમયમાં પ્રકાશિત થશે.',
+    },
     about: {
       eyebrow: 'પરિચય · અમારા વિશે',
       title: 'અમારી કહાની, દૃષ્ટિ અને મૂલ્યો',

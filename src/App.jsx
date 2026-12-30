@@ -16,7 +16,8 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="about" element={<About />} />
         <Route path="search" element={<Search />} />
-        <Route path="library" element={<Library />} />
+        {/* /library/<book>[/read[/<chapter>]] — shareable deep links (see Library.jsx) */}
+        <Route path="library/:bookSlug?/:action?/:chapterNo?" element={<Library />} />
         <Route path="contact" element={<Contact />} />
         <Route path="requests" element={<Requests />} />
         <Route path="intro-demo" element={<IntroDemo />} />

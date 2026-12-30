@@ -75,11 +75,13 @@ export default {
         'container-max': '1120px',
       },
       fontFamily: {
-        display: ['Poppins', 'Noto Sans Devanagari', 'Noto Sans Gujarati', 'sans-serif'],
-        'headline-md': ['Poppins', 'Noto Sans Devanagari', 'Noto Sans Gujarati', 'sans-serif'],
-        'headline-lg': ['Poppins', 'Noto Sans Devanagari', 'Noto Sans Gujarati', 'sans-serif'],
-        'headline-lg-mobile': ['Poppins', 'Noto Sans Devanagari', 'Noto Sans Gujarati', 'sans-serif'],
-        'headline-xl': ['Poppins', 'Noto Sans Devanagari', 'Noto Sans Gujarati', 'sans-serif'],
+        // Headings: Playfair Display (with the serif Devanagari/Gujarati Notos for
+        // Indic text), paired with Poppins for body, labels and UI.
+        display: ['Playfair Display', 'Noto Serif Devanagari', 'Noto Serif Gujarati', 'serif'],
+        'headline-md': ['Playfair Display', 'Noto Serif Devanagari', 'Noto Serif Gujarati', 'serif'],
+        'headline-lg': ['Playfair Display', 'Noto Serif Devanagari', 'Noto Serif Gujarati', 'serif'],
+        'headline-lg-mobile': ['Playfair Display', 'Noto Serif Devanagari', 'Noto Serif Gujarati', 'serif'],
+        'headline-xl': ['Playfair Display', 'Noto Serif Devanagari', 'Noto Serif Gujarati', 'serif'],
         'body-md': ['Poppins', 'Noto Sans Devanagari', 'Noto Sans Gujarati', 'sans-serif'],
         'body-lg': ['Poppins', 'Noto Sans Devanagari', 'Noto Sans Gujarati', 'sans-serif'],
         'label-md': ['Poppins', 'Noto Sans Devanagari', 'sans-serif'],

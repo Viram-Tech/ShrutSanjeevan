@@ -28,33 +28,36 @@ function apiRoutes() {
     },
 
     configureServer(server) {
-      server.middlewares.use('/api/chat', async (req, res, next) => {
-        if (!req.url.startsWith('/')) return next()
-        try {
-          const { default: handler } = await server.ssrLoadModule('/api/chat.js')
+      const mount = (route) =>
+        server.middlewares.use(route, async (req, res, next) => {
+          if (!req.url.startsWith('/')) return next()
+          try {
+            const { default: handler } = await server.ssrLoadModule(`${route}.js`)
 
-          const chunks = []
-          for await (const chunk of req) chunks.push(chunk)
-          req.body = chunks.length ? Buffer.concat(chunks).toString('utf8') : ''
+            const chunks = []
+            for await (const chunk of req) chunks.push(chunk)
+            req.body = chunks.length ? Buffer.concat(chunks).toString('utf8') : ''
 
-          res.status = (code) => {
-            res.statusCode = code
-            return res
-          }
-          res.json = (payload) => {
+            res.status = (code) => {
+              res.statusCode = code
+              return res
+            }
+            res.json = (payload) => {
+              res.setHeader('Content-Type', 'application/json')
+              res.end(JSON.stringify(payload))
+              return res
+            }
+
+            await handler(req, res)
+          } catch (err) {
+            server.config.logger.error(`[dev-api] ${err.stack || err}`)
+            res.statusCode = 500
             res.setHeader('Content-Type', 'application/json')
-            res.end(JSON.stringify(payload))
-            return res
+            res.end(JSON.stringify({ error: 'server_error' }))
           }
-
-          await handler(req, res)
-        } catch (err) {
-          server.config.logger.error(`[dev-api] ${err.stack || err}`)
-          res.statusCode = 500
-          res.setHeader('Content-Type', 'application/json')
-          res.end(JSON.stringify({ error: 'server_error' }))
-        }
-      })
+        })
+      mount('/api/chat')
+      mount('/api/book-pages')
     },
   }
 }

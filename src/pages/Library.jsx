@@ -1,22 +1,49 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getLibrary } from '../lib/libraryStore.js'
-import PdfReaderModal from '../components/PdfReaderModal.jsx'
+import BookCoverImage from '../components/BookCoverImage.jsx'
+import ManuscriptReader from '../components/ManuscriptReader.jsx'
 import Dialog from '../components/Dialog.jsx'
-import HindiKeyboard from '../components/HindiKeyboard.jsx'
-import { trackDownload } from '../lib/analytics.js'
-import { incrementDownloadCount } from '../lib/downloadCounter.js'
-import DownloadCounter from '../components/DownloadCounter.jsx'
+import IndicKeyboard from '../components/IndicKeyboard.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import Seo from '../components/Seo.jsx'
 import { seo } from '../data/seo.js'
+import { tightIndic } from '../lib/tightIndic.jsx'
 
-// Records a download in both Google Analytics and the live shared counter.
-// `count` lets a whole-book download tally all its chapters at once.
-function recordDownload(book, count = 1) {
-  trackDownload(book)
-  incrementDownloadCount(count)
+
+// -----------------------------------------------------------------------------
+// Shareable addresses. Every view in the library has its own URL, so a copied
+// link opens exactly what the sender was looking at:
+//   /library/<book>                    the book's details
+//   /library/<book>/read               whole-book preview in the reader
+//   /library/<book>/read/<chapter no.> one chapter in the reader
+//   …?page=12                          at that page (kept in step while reading)
+// Book slugs come from the title (falling back to the id for titles with no
+// Latin letters) and are made unique, so no CMS field is needed.
+// -----------------------------------------------------------------------------
+function slugify(text = '') {
+  return text
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
 }
+
+function buildSlugs(books) {
+  const slugs = new Map()
+  const used = new Set()
+  for (const b of books) {
+    let slug = slugify(b.title) || slugify(String(b.id))
+    if (used.has(slug)) slug = `${slug}-${slugify(String(b.id))}`
+    used.add(slug)
+    slugs.set(b.id, slug)
+  }
+  return slugs
+}
+
+// A book or chapter opens in the reader once it has page images or a PDF.
+const canRead = (item) => Boolean(item?.pageSet || item?.previewUrl)
 
 // Deterministic jacket themes so every book gets a distinct, stable cover.
 const COVERS = [
@@ -56,26 +83,87 @@ export default function Library() {
   // /library?q=b, or the Back button — would change the address bar and nothing
   // else. Mirrors the same effect on the Archive page.
   //
-  // Safe unconditionally: this page never writes its own URL, so every change
-  // to it comes from outside and always means "search for something new".
-  const paramsKey = searchParams.toString()
+  // Only the filter params are watched: the page itself writes ?page= while a
+  // reader is open, and that must not wipe what the visitor has typed. Any
+  // change to q / language / topic comes from outside (a link, the chat
+  // assistant, the Back button) and means "search for something new".
+  const filterParams = ['q', 'language', 'topic'].map((k) => searchParams.get(k) || '')
+  const paramsKey = filterParams.join('\u0001')
   const appliedParams = useRef(paramsKey)
   useEffect(() => {
     if (paramsKey === appliedParams.current) return // already seeded by useState
     appliedParams.current = paramsKey
-    const next = new URLSearchParams(paramsKey)
-    setKeyword(next.get('q') || '')
-    setLanguage(next.get('language') || '')
-    setTopic(next.get('topic') || '')
+    const [q, lang, top] = paramsKey.split('\u0001')
+    setKeyword(q)
+    setLanguage(lang)
+    setTopic(top)
   }, [paramsKey])
 
   const { t } = useLanguage()
   const lp = t.libraryPage
-  const [selected, setSelected] = useState(null)
-  const [reading, setReading] = useState(null)
-  const [chapterSel, setChapterSel] = useState(new Set())
   const [allBooks, setAllBooks] = useState([])
   const [loading, setLoading] = useState(true)
+
+  // Which book / reader is open comes from the URL (see the note at the top).
+  const { bookSlug, action, chapterNo } = useParams()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [, setSearchParams] = useSearchParams()
+  const slugs = useMemo(() => buildSlugs(allBooks), [allBooks])
+  const bookFromUrl = useMemo(
+    () => (bookSlug ? allBooks.find((b) => slugs.get(b.id) === bookSlug) || null : null),
+    [bookSlug, allBooks, slugs]
+  )
+  const selected = action ? null : bookFromUrl
+  const reading = useMemo(() => {
+    if (action !== 'read' || !bookFromUrl) return null
+    if (chapterNo) {
+      const ch = bookFromUrl.chapters?.[Number(chapterNo) - 1]
+      if (!canRead(ch)) return null
+      return { title: `${bookFromUrl.title} — ${ch.title}`, pageSet: ch.pageSet, previewUrl: ch.previewUrl }
+    }
+    if (!canRead(bookFromUrl)) return null
+    return { title: bookFromUrl.title, pageSet: bookFromUrl.pageSet, previewUrl: bookFromUrl.previewUrl }
+  }, [action, chapterNo, bookFromUrl])
+  const readerPage = Math.max(1, Number(searchParams.get('page')) || 1)
+
+  // Library filters in the query string ride along when opening/closing views.
+  const listSearch = () => {
+    const p = new URLSearchParams(location.search)
+    p.delete('page')
+    const str = p.toString()
+    return str ? `?${str}` : ''
+  }
+  const goTo = (path) => navigate(path + listSearch(), { state: { inApp: true } })
+  // Step back if we opened this view ourselves; otherwise (a shared link) go to
+  // the library list without leaving a dead entry behind.
+  const closeView = () => {
+    if (location.state?.inApp) navigate(-1)
+    else navigate(`/library${listSearch()}`, { replace: true })
+  }
+  const setReaderPage = (n) =>
+    setSearchParams(
+      (prev) => {
+        const p = new URLSearchParams(prev)
+        if (n > 1) p.set('page', String(n))
+        else p.delete('page')
+        return p
+      },
+      { replace: true, state: location.state }
+    )
+
+  // Unknown book or chapter in the URL (renamed, removed, mistyped): fall back
+  // to the nearest thing that exists instead of an empty dialog.
+  useEffect(() => {
+    if (loading || !bookSlug) return
+    if (!bookFromUrl) navigate('/library', { replace: true })
+    else if (action && (action !== 'read' || !reading)) navigate(`/library/${bookSlug}`, { replace: true })
+  }, [loading, bookSlug, bookFromUrl, action, reading, navigate])
+
+  // Name the tab after the open book, so bookmarks and history read well.
+  useEffect(() => {
+    if (bookFromUrl) document.title = `${bookFromUrl.title} — Shrutsanjivan Library`
+  }, [bookFromUrl])
 
   // Load the catalogue (Sanity when configured, else the sample list).
   useEffect(() => {
@@ -109,83 +197,15 @@ export default function Library() {
   }, [allBooks, languages, topics])
 
   const openBook = (b) => {
-    setSelected(b)
-    setChapterSel(new Set())
+    goTo(`/library/${slugs.get(b.id)}`)
   }
 
-  const toggleChapter = (i) =>
-    setChapterSel((prev) => {
-      const next = new Set(prev)
-      next.has(i) ? next.delete(i) : next.add(i)
-      return next
-    })
-
-  const toggleAll = () =>
-    setChapterSel((prev) =>
-      prev.size === selected.chapters.length
-        ? new Set()
-        : new Set(selected.chapters.map((_, i) => i))
-    )
 
   const readChapter = (ch) => {
-    if (!ch.previewUrl) return
-    setReading({ title: `${selected.title} — ${ch.title}`, previewUrl: ch.previewUrl })
-    setSelected(null)
+    if (!canRead(ch)) return
+    goTo(`/library/${slugs.get(selected.id)}/read/${selected.chapters.indexOf(ch) + 1}`)
   }
 
-  // Download each chapter as an actual file. We fetch into a Blob and save it,
-  // rather than opening new tabs — multiple new tabs get pop-up-blocked (only
-  // the first opens), which is the bug this replaces. Falls back to opening the
-  // URL if the file can't be fetched (e.g. the host blocks cross-origin reads).
-  const downloadChapters = async (chs) => {
-    const list = chs.filter((c) => c.downloadUrl)
-    for (const ch of list) {
-      const filename = `${selected.title} — ${ch.title}.pdf`.replace(/[\\/:*?"<>|]+/g, '-')
-      try {
-        const res = await fetch(ch.downloadUrl)
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        const blob = await res.blob()
-        const href = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = href
-        a.download = filename
-        document.body.appendChild(a)
-        a.click()
-        a.remove()
-        URL.revokeObjectURL(href)
-      } catch {
-        window.open(ch.downloadUrl, '_blank', 'noopener')
-      }
-      // Analytics stays per chapter — which chapter was taken is the useful
-      // part. The shared counter is tallied once below instead of once per
-      // chapter, so a 60-chapter book is one request, not sixty.
-      trackDownload({ ...selected, chapter: ch.title })
-    }
-    if (list.length) incrementDownloadCount(list.length)
-  }
-
-  const downloadSelected = () => {
-    const chs = [...chapterSel].sort((a, b) => a - b).map((i) => selected.chapters[i])
-    downloadChapters(chs)
-  }
-
-  // "Download whole book": use a single combined file if the book has one,
-  // otherwise select and download every chapter.
-  const downloadWholeBook = () => {
-    const chapters = selected.chapters || []
-    if (selected.downloadUrl) {
-      const a = document.createElement('a')
-      a.href = selected.downloadUrl
-      a.target = '_blank'
-      a.rel = 'noopener'
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      recordDownload(selected, chapters.filter((c) => c.downloadUrl).length || 1)
-      return
-    }
-    downloadChapters(chapters)
-  }
 
   const books = useMemo(() => {
     const kw = keyword.trim().toLowerCase()
@@ -220,13 +240,12 @@ export default function Library() {
       {/* Header */}
       <div className="mb-stack-md flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="eyebrow mb-2">{lp.eyebrow}</p>
+          <p className="eyebrow mb-2">{tightIndic(lp.eyebrow)}</p>
           <h1 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-sepia">{lp.title}</h1>
           <p className="mt-2 font-body-lg text-body-lg text-text-muted">
             {lp.subtitle}
           </p>
         </div>
-        <DownloadCounter label={lp.downloaded} className="md:flex-col md:items-end md:gap-0 md:text-right" />
       </div>
 
       {/* Toolbar — one search bar with the filters inside it */}
@@ -274,27 +293,33 @@ export default function Library() {
             {chevron}
           </div>
 
-          {/* Hindi keyboard toggle */}
+          {/* Hindi / Gujarati keyboard toggle */}
           <button
             type="button"
             onClick={() => setHindiKb((v) => !v)}
             aria-pressed={hindiKb}
-            title="हिन्दी कीबोर्ड"
+            title="Hindi / Gujarati keyboard"
             className={`indic ml-auto inline-flex items-center px-3 py-1.5 font-label-md text-label-md transition-colors ${
               hindiKb ? 'text-oxblood' : 'text-text-muted hover:text-oxblood'
             }`}
           >
-            हिन्दी
+            हिन्दी · ગુજરાતી
           </button>
         </div>
 
-        {/* On-screen Hindi keyboard */}
+        {/* On-screen Hindi / Gujarati keyboard */}
         {hindiKb && (
-          <HindiKeyboard
+          <IndicKeyboard
             inputRef={keywordRef}
             value={keyword}
             setValue={setKeyword}
             onClose={() => setHindiKb(false)}
+            // The library filters as you type, so Search just closes the
+            // keyboard to reveal the results — like a phone's search key.
+            onSearch={() => {
+              keywordRef.current?.blur()
+              setHindiKb(false)
+            }}
           />
         )}
       </div>
@@ -345,7 +370,7 @@ export default function Library() {
                       className="text-[10px] uppercase tracking-[0.16em] line-clamp-1"
                       style={{ color: c.fg, opacity: 0.75 }}
                     >
-                      {b.author}
+                      {tightIndic(b.author)}
                     </p>
                   </div>
 
@@ -354,8 +379,10 @@ export default function Library() {
                     className="absolute bottom-3 left-1/2 -translate-x-1/2 text-[9px] uppercase tracking-[0.18em]"
                     style={{ color: c.fg, opacity: 0.6 }}
                   >
-                    {b.language} · {b.pages} pp
+                    {tightIndic(b.language)} · {b.pages} pp
                   </span>
+
+                  <BookCoverImage book={b} />
 
                   {/* hover quick actions */}
                   <div className="absolute inset-x-0 bottom-0 flex translate-y-3 items-center gap-2 bg-gradient-to-t from-black/70 to-transparent p-3 pt-8 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
@@ -396,7 +423,7 @@ export default function Library() {
       {/* Details dialog */}
       <Dialog
         open={Boolean(selected)}
-        onClose={() => setSelected(null)}
+        onClose={closeView}
         ariaLabel={selected?.title}
         panelClassName="keep-light bg-surface-container-lowest rounded-xl shadow-lg max-w-5xl w-full max-h-[85vh] overflow-y-auto"
       >
@@ -416,15 +443,16 @@ export default function Library() {
                 </h3>
                 <span className="my-2.5 block h-px w-8" style={{ background: coverFor(selected.id).accent }} />
                 <p className="text-[10px] uppercase tracking-[0.16em]" style={{ color: coverFor(selected.id).fg, opacity: 0.75 }}>
-                  {selected.author}
+                  {tightIndic(selected.author)}
                 </p>
               </div>
               <span
                 className="absolute bottom-3 left-1/2 -translate-x-1/2 text-[9px] uppercase tracking-[0.18em]"
                 style={{ color: coverFor(selected.id).fg, opacity: 0.6 }}
               >
-                {selected.language} · {selected.pages} pp
+                {tightIndic(selected.language)} · {selected.pages} pp
               </span>
+              <BookCoverImage book={selected} />
             </div>
 
             <div className="min-w-0 flex-1">
@@ -436,7 +464,7 @@ export default function Library() {
                   </p>
                 </div>
                 <button
-                  onClick={() => setSelected(null)}
+                  onClick={closeView}
                   aria-label="Close"
                   className="text-text-muted transition-colors hover:text-primary"
                 >
@@ -453,13 +481,6 @@ export default function Library() {
                     <h3 className="font-label-md text-label-md uppercase text-on-surface">
                       Chapters <span className="text-text-muted">· {selected.chapters.length}</span>
                     </h3>
-                    <button
-                      type="button"
-                      onClick={toggleAll}
-                      className="text-xs font-normal text-oxblood transition-colors hover:underline"
-                    >
-                      {chapterSel.size === selected.chapters.length ? 'Clear all' : 'Select all'}
-                    </button>
                   </div>
 
                   <ul className="mb-stack-sm border-t border-warm">
@@ -467,22 +488,6 @@ export default function Library() {
                       const n = String(i + 1).padStart(2, '0')
                       return (
                         <li key={ch.title} className="flex items-center gap-4 border-b border-warm py-2.5">
-                          <button
-                            type="button"
-                            onClick={() => toggleChapter(i)}
-                            aria-pressed={chapterSel.has(i)}
-                            aria-label={`Select ${ch.title}`}
-                            className="shrink-0 leading-none"
-                          >
-                            <span
-                              className={`material-symbols-outlined ${
-                                chapterSel.has(i) ? 'text-olive' : 'text-text-muted/60'
-                              }`}
-                              style={{ fontSize: '22px' }}
-                            >
-                              {chapterSel.has(i) ? 'check_circle' : 'radio_button_unchecked'}
-                            </span>
-                          </button>
                           <span className="hidden w-7 shrink-0 text-sm tabular-nums text-text-muted sm:block">
                             {n}
                           </span>
@@ -492,25 +497,13 @@ export default function Library() {
                           </div>
                           <button
                             type="button"
-                            disabled={!ch.previewUrl}
+                            disabled={!canRead(ch)}
                             onClick={() => readChapter(ch)}
                             title="Preview chapter online"
                             className="shrink-0 rounded-full border border-warm px-3 py-1.5 font-label-md text-label-md text-oxblood transition-colors hover:border-oxblood hover:bg-cream-surface disabled:opacity-40"
                           >
                             Preview
                           </button>
-                          <a
-                            href={ch.downloadUrl || undefined}
-                            target="_blank"
-                            rel="noopener"
-                            onClick={() => ch.downloadUrl && recordDownload({ ...selected, chapter: ch.title })}
-                            title="Download chapter"
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-oxblood transition-colors hover:bg-cream-surface ${
-                              ch.downloadUrl ? '' : 'pointer-events-none opacity-40'
-                            }`}
-                          >
-                            <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>download</span>
-                          </a>
                         </li>
                       )
                     })}
@@ -519,24 +512,12 @@ export default function Library() {
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      disabled={chapterSel.size === 0}
-                      onClick={downloadSelected}
-                      className="flex items-center gap-1 rounded-lg border border-primary px-4 py-2 font-label-md text-label-md text-primary transition-colors hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>download</span>
-                      Download selected{chapterSel.size ? ` (${chapterSel.size})` : ''}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={
-                        !selected.downloadUrl &&
-                        !(selected.chapters || []).some((c) => c.downloadUrl)
-                      }
-                      onClick={downloadWholeBook}
+                      disabled={!canRead(selected)}
+                      onClick={() => goTo(`/library/${slugs.get(selected.id)}/read`)}
                       className="flex items-center gap-1 rounded-lg bg-primary px-4 py-2 font-label-md text-label-md text-straw shadow-sm transition-colors hover:bg-maroon-dark disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary"
                     >
                       <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>menu_book</span>
-                      Download whole book
+                      Read whole book
                     </button>
                   </div>
                 </>
@@ -544,29 +525,13 @@ export default function Library() {
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    disabled={!selected.previewUrl}
-                    onClick={() => {
-                      setReading(selected)
-                      setSelected(null)
-                    }}
+                    disabled={!canRead(selected)}
+                    onClick={() => goTo(`/library/${slugs.get(selected.id)}/read`)}
                     className="flex items-center gap-1 rounded-lg bg-primary px-4 py-2 font-label-md text-label-md text-straw shadow-sm transition-colors hover:bg-maroon-dark disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary"
                   >
                     <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>auto_stories</span>
                     Read preview
                   </button>
-                  <a
-                    href={selected.downloadUrl || undefined}
-                    target="_blank"
-                    rel="noopener"
-                    aria-disabled={!selected.downloadUrl}
-                    onClick={() => selected.downloadUrl && recordDownload(selected)}
-                    className={`flex items-center gap-1 rounded-lg border border-primary px-4 py-2 font-label-md text-label-md text-primary transition-colors hover:bg-surface-container-low ${
-                      selected.downloadUrl ? '' : 'pointer-events-none opacity-50'
-                    }`}
-                  >
-                    <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>download</span>
-                    Download PDF
-                  </a>
                 </div>
               )}
             </div>
@@ -574,12 +539,15 @@ export default function Library() {
         )}
       </Dialog>
 
-      {/* Partial-preview PDF reader */}
-      <PdfReaderModal
+      {/* Book reader */}
+      <ManuscriptReader
         open={Boolean(reading)}
         title={reading?.title}
+        pageSet={reading?.pageSet}
         url={reading?.previewUrl}
-        onClose={() => setReading(null)}
+        page={readerPage}
+        onPageChange={setReaderPage}
+        onClose={closeView}
       />
     </>
   )
