@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getLibrary } from '../lib/libraryStore.js'
 import BookCoverImage from '../components/BookCoverImage.jsx'
+import BookSummary from '../components/BookSummary.jsx'
 import ManuscriptReader from '../components/ManuscriptReader.jsx'
 import Dialog from '../components/Dialog.jsx'
 import IndicKeyboard from '../components/IndicKeyboard.jsx'
@@ -234,6 +235,18 @@ export default function Library() {
     </span>
   )
 
+  const readButton = selected && (
+    <button
+      type="button"
+      disabled={!canRead(selected)}
+      onClick={() => goTo(`/library/${slugs.get(selected.id)}/read`)}
+      className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 font-label-md text-label-md text-straw shadow-sm transition-colors hover:bg-maroon-dark disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary"
+    >
+      <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>auto_stories</span>
+      {selected.chapters?.length ? 'Read whole book' : 'Read preview'}
+    </button>
+  )
+
   return (
     <>
       <Seo {...seo.library} />
@@ -428,39 +441,47 @@ export default function Library() {
         panelClassName="keep-light bg-surface-container-lowest rounded-xl shadow-lg max-w-5xl w-full max-h-[85vh] overflow-y-auto"
       >
         {selected && (
-          <div className="flex flex-col gap-5 p-stack-md sm:flex-row">
-            {/* mini cover */}
-            <div
-              className="relative hidden aspect-[2/3] w-56 shrink-0 self-start overflow-hidden rounded-md shadow-md ring-1 ring-black/10 sm:block"
-              style={{ background: coverFor(selected.id).bg }}
-            >
-              <div className="absolute inset-y-0 left-0 w-1.5 bg-black/25" />
-              <div className="absolute inset-3 rounded-sm border" style={{ borderColor: `${coverFor(selected.id).accent}55` }} />
-              <div className="relative flex h-full flex-col items-center justify-center px-5 pb-8 text-center">
-                <span className="mb-2 text-lg leading-none" style={{ color: coverFor(selected.id).accent }}>॥</span>
-                <h3 className="font-headline-md text-[19px] leading-tight" style={{ color: coverFor(selected.id).fg }}>
-                  {selected.title}
-                </h3>
-                <span className="my-2.5 block h-px w-8" style={{ background: coverFor(selected.id).accent }} />
-                <p className="text-[10px] uppercase tracking-[0.16em]" style={{ color: coverFor(selected.id).fg, opacity: 0.75 }}>
-                  {tightIndic(selected.author)}
-                </p>
-              </div>
-              <span
-                className="absolute bottom-3 left-1/2 -translate-x-1/2 text-[9px] uppercase tracking-[0.18em]"
-                style={{ color: coverFor(selected.id).fg, opacity: 0.6 }}
+          <div className="flex flex-col gap-6 p-6 sm:flex-row sm:gap-10 sm:p-10">
+            {/* cover, with the way into the book under it */}
+            <div className="hidden w-52 shrink-0 self-start sm:block lg:w-72">
+              <div
+                className="relative aspect-[2/3] overflow-hidden rounded-md shadow-md ring-1 ring-black/10"
+                style={{ background: coverFor(selected.id).bg }}
               >
-                {tightIndic(selected.language)} · {selected.pages} pp
-              </span>
-              <BookCoverImage book={selected} />
+                <div className="absolute inset-y-0 left-0 w-1.5 bg-black/25" />
+                <div className="absolute inset-3 rounded-sm border" style={{ borderColor: `${coverFor(selected.id).accent}55` }} />
+                <div className="relative flex h-full flex-col items-center justify-center px-5 pb-8 text-center">
+                  <span className="mb-2 text-lg leading-none" style={{ color: coverFor(selected.id).accent }}>॥</span>
+                  <h3 className="font-headline-md text-[19px] leading-tight" style={{ color: coverFor(selected.id).fg }}>
+                    {selected.title}
+                  </h3>
+                  <span className="my-2.5 block h-px w-8" style={{ background: coverFor(selected.id).accent }} />
+                  <p className="text-[10px] uppercase tracking-[0.16em]" style={{ color: coverFor(selected.id).fg, opacity: 0.75 }}>
+                    {tightIndic(selected.author)}
+                  </p>
+                </div>
+                <span
+                  className="absolute bottom-3 left-1/2 -translate-x-1/2 text-[9px] uppercase tracking-[0.18em]"
+                  style={{ color: coverFor(selected.id).fg, opacity: 0.6 }}
+                >
+                  {tightIndic(selected.language)} · {selected.pages} pp
+                </span>
+                <BookCoverImage book={selected} />
+              </div>
+              <div className="mt-5">{readButton}</div>
             </div>
 
             <div className="min-w-0 flex-1">
-              <div className="mb-stack-sm flex items-start justify-between gap-4">
+              <div className="mb-6 flex items-start justify-between gap-4">
                 <div>
                   <h2 className="font-headline-md text-headline-md text-primary">{selected.title}</h2>
-                  <p className="font-body-md text-body-md text-text-muted">
-                    {selected.author} · {selected.language} · {selected.year} · {selected.pages} pages
+                  {selected.author && (
+                    <p className="mt-2 font-body-md text-body-md text-ink">{selected.author}</p>
+                  )}
+                  <p className="mt-1 font-body-md text-sm leading-6 text-text-muted">
+                    {[selected.language, selected.year, selected.pages && `${selected.pages} pages`]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </p>
                 </div>
                 <button
@@ -472,8 +493,9 @@ export default function Library() {
                 </button>
               </div>
 
-              <h3 className="mb-base font-label-md text-label-md uppercase text-on-surface">Summary</h3>
-              <p className="mb-stack-md font-body-md text-body-md text-text-muted">{selected.summary}</p>
+              <div className={`mb-8 border-t border-warm pt-6 empty:hidden ${selected.chapters?.length ? '' : 'sm:mb-0'}`}>
+                <BookSummary text={selected.summary} />
+              </div>
 
               {selected.chapters?.length ? (
                 <>
@@ -509,31 +531,11 @@ export default function Library() {
                     })}
                   </ul>
 
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      disabled={!canRead(selected)}
-                      onClick={() => goTo(`/library/${slugs.get(selected.id)}/read`)}
-                      className="flex items-center gap-1 rounded-lg bg-primary px-4 py-2 font-label-md text-label-md text-straw shadow-sm transition-colors hover:bg-maroon-dark disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary"
-                    >
-                      <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>menu_book</span>
-                      Read whole book
-                    </button>
-                  </div>
                 </>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    disabled={!canRead(selected)}
-                    onClick={() => goTo(`/library/${slugs.get(selected.id)}/read`)}
-                    className="flex items-center gap-1 rounded-lg bg-primary px-4 py-2 font-label-md text-label-md text-straw shadow-sm transition-colors hover:bg-maroon-dark disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary"
-                  >
-                    <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>auto_stories</span>
-                    Read preview
-                  </button>
-                </div>
-              )}
+              ) : null}
+
+              {/* Phones have no cover beside the text, so the button closes it */}
+              <div className="sm:hidden">{readButton}</div>
             </div>
           </div>
         )}

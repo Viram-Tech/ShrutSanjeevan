@@ -133,6 +133,13 @@ function LotusMark({ className = '' }) {
   )
 }
 
+// Real titles from the archive, one in each script it is catalogued in.
+const ARCHIVE_SAMPLES = [
+  { title: 'Shree Paarshwanath Charitra', script: 'en', about: 'Katha · Sanskrit, Maru-Gurjar' },
+  { title: 'હિતશિક્ષારાસ શીલ ઉપર', script: 'gu', about: 'Ras · Gujarati' },
+  { title: 'कल्पसूत्र सह अवचूरि', script: 'hi', about: 'Agam · Prakrit, Sanskrit' },
+]
+
 export default function Home() {
   const { t, lang } = useLanguage()
   const h = t.home
@@ -264,15 +271,15 @@ export default function Home() {
               <span className="material-symbols-outlined text-oxblood">menu_book</span>
             </div>
             <div className="divide-y divide-warm">
-              {['Tattvartha Sutra', 'Kalpa Sutra', 'Yogashastra'].map((t) => (
-                <div key={t} className="flex items-center justify-between p-4">
+              {ARCHIVE_SAMPLES.map(({ title, script, about }) => (
+                <div key={title} className="flex items-center justify-between p-4">
                   <div>
-                    <p className="text-sm font-normal text-ink">{t}</p>
-                    <p className="text-xs text-text-muted">Koba Gyanmandir</p>
+                    <p lang={script} className="text-sm font-normal text-ink">{title}</p>
+                    <p className="text-xs text-text-muted">{about}</p>
                   </div>
                   <button
                     type="button"
-                    aria-label={`Toggle ${t}`}
+                    aria-label={`Toggle ${title}`}
                     className="text-olive transition-colors hover:text-oxblood"
                   >
                     <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>check_circle</span>
@@ -327,26 +334,27 @@ export default function Home() {
         cardAlign="left"
         card={
           <div className="relative z-10 mx-4 w-full max-w-md overflow-hidden rounded-2xl border border-warm bg-surface/95 shadow-2xl backdrop-blur-xl">
-            <div
-              className="relative flex h-56 flex-col items-center justify-center border-b border-warm px-6 pb-7 text-center"
-              style={{ background: 'linear-gradient(150deg,#22323b,#2f4a54 55%,#1c2b31)' }}
+            <Link
+              to="/library/shrutsanjivan-1/read"
+              aria-label={`${h.read.readBtn}: Shrutsanjivan 1`}
+              className="block border-b border-warm"
             >
-              <div className="pointer-events-none absolute inset-3 rounded-sm border" style={{ borderColor: '#cfa15a55' }} />
-              <span className="mb-2 text-lg leading-none" style={{ color: '#cfa15a' }}>॥</span>
-              <p className="font-headline-md text-[20px] leading-tight" style={{ color: '#eef3f1' }}>Tattvartha Sutra</p>
-              <span className="my-2.5 block h-px w-8" style={{ background: '#cfa15a' }} />
-              <p className="text-[10px] uppercase tracking-[0.16em]" style={{ color: '#eef3f1', opacity: 0.75 }}>Umaswati</p>
-              <span
-                className="absolute bottom-3 left-1/2 -translate-x-1/2 text-[9px] uppercase tracking-[0.18em]"
-                style={{ color: '#eef3f1', opacity: 0.6 }}
-              >
-                Sanskrit · 412 pp
-              </span>
-            </div>
+              {/* The book's real cover, down to the open book, with its blurred
+                  background carried out to the sides to fit this wide shape */}
+              <img
+                src="/images/shrutsanjivan-1-wide.webp"
+                alt=""
+                width="1440"
+                height="720"
+                loading="lazy"
+                draggable={false}
+                className="block h-56 w-full object-cover"
+              />
+            </Link>
             <div className="p-5">
               <div className="flex gap-2">
                 <Link
-                  to="/library"
+                  to="/library/shrutsanjivan-1/read"
                   className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-oxblood py-2 font-label-md text-label-md text-straw transition-colors hover:bg-maroon-dark"
                 >
                   <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>auto_stories</span>
